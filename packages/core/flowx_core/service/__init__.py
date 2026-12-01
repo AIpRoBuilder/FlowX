@@ -3,19 +3,21 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-27: lazy-export ServiceManager, RunJournal, and media so runtime modules stay lightweight.
+# Modified 2026-12-01: lazy-export cos_logger and SessionLogSink.
 """Run and observe built workflow services."""
 
 from __future__ import annotations
 
 from importlib import import_module
 
-__all__ = ["RunJournal", "ServiceManager", "manager", "media", "run_journal"]
+__all__ = ["RunJournal", "ServiceManager", "SessionLogSink", "cos_logger", "manager", "media", "run_journal"]
 
 _ATTR_MODULES = {
     "RunJournal": (".run_journal", "RunJournal"),
     "ServiceManager": (".manager", "ServiceManager"),
+    "SessionLogSink": (".cos_logger", "SessionLogSink"),
 }
-_SUBMODULES = frozenset({"manager", "media", "run_journal"})
+_SUBMODULES = frozenset({"cos_logger", "manager", "media", "run_journal"})
 
 
 def __getattr__(name: str):

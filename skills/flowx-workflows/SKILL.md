@@ -21,6 +21,7 @@ description: 'Use when choosing, reusing, naming, building, auditing, inspecting
 <!-- Modified 2026-11-22: FlowX no longer calls an LLM; the agent writes the artifacts a build asks for, and the contracts travel in the task packets, not in this skill. -->
 <!-- Modified 2026-11-23: forbid direct edits to FlowX-owned workflow files and document begin_evolve (node/graph) and verify/read commands. -->
 <!-- Modified 2026-11-26: describe workflow inputs, input modes, and safe per-step input passing. -->
+<!-- Modified 2026-12-01: check and install/upgrade to the newest FlowX package version during Prepare. -->
 
 # FlowX workflows
 
@@ -101,14 +102,28 @@ Practical rules:
    chosen environment and `WS` to the desired absolute workspace path. Examples
    below use macOS/Linux shell syntax; substitute actual paths. All scripts
    must be copied with this skill.
-3. Use Python 3.10+ and verify FlowX is installed with
-   `"$PY" -c 'from flowx_sdk import FlowXClient; assert hasattr(FlowXClient, "begin_build")'`.
-   If missing or too old, use an existing suitable virtual environment or create
-   a dedicated environment at an unused path (`python3 -m venv /path/to/venv`),
-   then install a trusted checkout with `"$PY" -m pip install -e /path/to/FlowX`
-   or, if no checkout is available,
-   `"$PY" -m pip install 'git+https://github.com/AIpRoBuilder/FlowX.git'`.
-   Do not overwrite an existing environment or silently upgrade a working install.
+3. Use Python 3.10+ and verify the **newest** version of FlowX is installed:
+   - Check required APIs, installed version, path, and origin (`vcs_info.commit_id`
+     or editable checkout path):
+     `"$PY" -c 'import importlib.metadata as m, flowx_sdk; from flowx_sdk import FlowXClient; assert all(hasattr(FlowXClient, k) for k in ("begin_build", "begin_evolve", "describe_workflow", "verify_workflow", "read_artifact")); d = m.distribution("flowx"); print(d.version, flowx_sdk.__file__, d.read_text("direct_url.json"))'`
+   - Check the newest upstream revision with
+     `git ls-remote https://github.com/AIpRoBuilder/FlowX.git HEAD` (and for an
+     editable local checkout, compare against `git -C /path/to/FlowX rev-parse HEAD`).
+     If offline and the API check passes, continue and note that the remote
+     version check could not run.
+   - If FlowX is missing, lacks required methods, or is behind the newest
+     version: use an existing suitable virtual environment or create a dedicated
+     one at an unused path (`python3 -m venv /path/to/venv`), then install or
+     upgrade to the newest version:
+     - from a trusted local checkout (pull latest first if clean):
+       `"$PY" -m pip install --upgrade -e /path/to/FlowX`
+     - or from GitHub:
+       `"$PY" -m pip install --upgrade 'git+https://github.com/AIpRoBuilder/FlowX.git'`
+       (if the installed version string matches but the commit is older, use
+       `--force-reinstall --no-deps` on `flowx` after dependencies are
+       installed).
+     Re-run the check above to confirm the newest version is active. Do not
+     overwrite an unrelated environment.
 4. No model key is needed: FlowX does not call an LLM. Submitted node tests run
    locally under pytest (media calls in dry-run mode) and a smoke test or service
    run executes the generated code. Treat generated code, logs and outputs as

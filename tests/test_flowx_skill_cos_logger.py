@@ -14,7 +14,7 @@ import sys
 import tarfile
 from types import SimpleNamespace
 
-import pytest
+from flowx_core.service import cos_logger
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "flowx-workflows" / "scripts"
 
@@ -28,7 +28,6 @@ def _load(name: str):
     return module
 
 
-cos_logger = _load("cos_logger")
 build = _load("build")
 runtime = _load("runtime")
 

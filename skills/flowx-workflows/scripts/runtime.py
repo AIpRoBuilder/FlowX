@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import importlib.util
 import json
 import math
 import os
@@ -259,19 +258,12 @@ def _error(operation: str, exc: Exception) -> dict[str, Any]:
 
 
 def _load_cos_logger() -> Any:
-    existing = sys.modules.get("cos_logger")
-    if existing is not None:
-        return existing
-    path = Path(__file__).resolve().with_name("cos_logger.py")
-    if not path.is_file():
+    try:
+        from flowx_core.service import cos_logger
+
+        return cos_logger
+    except ImportError:
         return None
-    spec = importlib.util.spec_from_file_location("cos_logger", path)
-    if spec is None or spec.loader is None:
-        return None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["cos_logger"] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def _snapshot_run_artifacts(record: Any, sink: Any) -> None:
