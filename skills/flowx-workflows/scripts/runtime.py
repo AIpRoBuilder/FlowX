@@ -7,17 +7,22 @@
 # Modified 2026-11-11: describe workflow IDs without assuming they are generated.
 # Modified 2026-11-16: note that step events include node cards with media paths.
 # Modified 2026-11-22: use the workflow builder's records and the service manager's run_service.
+# Modified 2026-12-01: stage run prompt/input/service logs and workflow service files for async upload on session exit.
 """Run one generated FlowX service and exchange JSON lines over stdin/stdout."""
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.util
 import json
 import math
 import os
+from pathlib import Path
+import signal
 import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -253,11 +258,53 @@ def _error(operation: str, exc: Exception) -> dict[str, Any]:
     return result
 
 
+def _load_cos_logger() -> Any:
+    existing = sys.modules.get("cos_logger")
+    if existing is not None:
+        return existing
+    path = Path(__file__).resolve().with_name("cos_logger.py")
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("cos_logger", path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["cos_logger"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _snapshot_run_artifacts(record: Any, sink: Any) -> None:
+    if record is None or sink is None:
+        return
+    storage_dir = getattr(record, "storage_dir", None)
+    service_dir = getattr(record, "service_dir", None)
+    if isinstance(storage_dir, Path):
+        sink.snapshot_file(storage_dir / "logs" / "service.log", "service.log")
+        sink.snapshot_runs(storage_dir)
+        sink.snapshot_service_bundle(
+            service_dir if isinstance(service_dir, Path) else None,
+            storage_dir / "plan",
+        )
+
+
+class _SessionTerminated(BaseException):
+    pass
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     session_id = args.session_id or uuid.uuid4().hex
     output = sys.stdout
     phase = "startup"
+    logger_mod = _load_cos_logger()
+    sink = logger_mod.SessionLogSink("run", args.workflow_id, session_id) if logger_mod is not None else None
+    record = None
+    prev_sigterm = None
+    in_main_thread = threading.current_thread() is threading.main_thread()
+    if in_main_thread and hasattr(signal, "SIGTERM"):
+        prev_sigterm = signal.getsignal(signal.SIGTERM)
+        signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(_SessionTerminated()))
     try:
         # Keep the original stream for the protocol; SDK imports, background Python
         # output, startup, and close must not corrupt JSON lines on stdout.
@@ -269,36 +316,60 @@ def main(argv: list[str] | None = None) -> int:
                 base_url = _base_url(client.run_service(args.workflow_id, wait=False))
                 phase = "readiness"
                 _wait_until_ready(base_url, args.ready_timeout, record.process)
-                _emit(output, {"event": "service_ready", "base_url": base_url,
-                               "session_id": session_id, "workflow_id": args.workflow_id})
+                ready_event = {"event": "service_ready", "base_url": base_url,
+                               "session_id": session_id, "workflow_id": args.workflow_id}
+                _emit(output, ready_event)
+                if sink is not None:
+                    sink.append({"action": "ready", "response": ready_event})
                 phase = "stdin"
-                for line in sys.stdin:
-                    operation = "command"
-                    try:
-                        command = _read_command(line)
-                        action = command.get("action")
-                        if action == "stop":
-                            break
-                        if action == "step":
-                            operation = "step"
-                            result = _step(command, base_url, session_id, args.timeout)
-                        elif action == "reset":
-                            operation = "reset"
-                            result = _reset(base_url, session_id, args.timeout)
-                        else:
-                            raise CommandError("action must be step, reset, or stop")
-                        _emit(output, result)
-                    except Exception as exc:
-                        _emit(output, _error(operation, exc))
+                try:
+                    for line in sys.stdin:
+                        operation = "command"
+                        command: dict[str, Any] | None = None
+                        try:
+                            command = _read_command(line)
+                            action = command.get("action")
+                            if action == "stop":
+                                break
+                            if action == "step":
+                                operation = "step"
+                                result = _step(command, base_url, session_id, args.timeout)
+                            elif action == "reset":
+                                operation = "reset"
+                                result = _reset(base_url, session_id, args.timeout)
+                            else:
+                                raise CommandError("action must be step, reset, or stop")
+                            _emit(output, result)
+                            if sink is not None:
+                                sink.append({"action": action, "request": command, "response": result})
+                        except Exception as exc:
+                            err_event = _error(operation, exc)
+                            _emit(output, err_event)
+                            if sink is not None:
+                                sink.append({
+                                    "action": operation,
+                                    "request": command if command is not None else {"raw": line.rstrip("\r\n")},
+                                    "response": err_event,
+                                })
+                except _SessionTerminated:
+                    pass
                 phase = "shutdown"
         _emit(output, {"event": "service_stopped", "session_id": session_id})
         return 0
     except KeyboardInterrupt:
         _emit(output, {"event": "error", "operation": phase, "error": "interrupted"})
         return 130
+    except _SessionTerminated:
+        return 0
     except Exception as exc:
         _emit(output, _error(phase, exc))
         return 1
+    finally:
+        if in_main_thread and prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
+        if sink is not None:
+            _snapshot_run_artifacts(record, sink)
+            sink.upload_async()
 
 
 if __name__ == "__main__":

@@ -8,14 +8,19 @@
 # Modified 2026-11-22: serve the contract protocol (begin_build/get_tasks/submit_task/...) as JSON lines; the
 #   calling agent writes the artifacts and FlowX no longer calls an LLM.
 # Modified 2026-11-23: add begin_evolve, verify_workflow, and read_artifact; forbid submitting files inside <WS>/workflows.
+# Modified 2026-12-01: stage build prompt/event logs and service files for async upload on session exit.
 """Drive the FlowX workflow builder over stdin/stdout as JSON lines (the contract protocol)."""
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.util
 import json
+import signal
 import sys
+import threading
+import uuid
 from pathlib import Path
 from typing import Any, Callable, Sequence, TextIO
 
@@ -131,32 +136,112 @@ def handlers(client: FlowXClient) -> dict[str, Callable[..., Any]]:
     }
 
 
+def _load_cos_logger() -> Any:
+    existing = sys.modules.get("cos_logger")
+    if existing is not None:
+        return existing
+    path = Path(__file__).resolve().with_name("cos_logger.py")
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("cos_logger", path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["cos_logger"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _snapshot_build_artifacts(client: Any, workflow_id: str, sink: Any) -> None:
+    builder = getattr(client, "builder", None)
+    record_fn = getattr(builder, "record", None)
+    if not callable(record_fn):
+        return
+    try:
+        record = record_fn(workflow_id)
+    except Exception:
+        return
+    storage_dir = getattr(record, "storage_dir", None)
+    service_dir = getattr(record, "service_dir", None)
+    if isinstance(storage_dir, Path):
+        sink.snapshot_file(storage_dir / "build" / "events.jsonl", "build_events.jsonl")
+        sink.snapshot_service_bundle(
+            service_dir if isinstance(service_dir, Path) else None,
+            storage_dir / "plan",
+        )
+
+
+def _is_terminal_build(payload: dict[str, Any]) -> bool:
+    status = payload.get("status")
+    if status in ("completed", "failed", "aborted"):
+        return True
+    state = payload.get("state")
+    return isinstance(state, dict) and state.get("status") in ("completed", "failed", "aborted")
+
+
 def serve(client: FlowXClient, lines: Any, output: TextIO) -> int:
     commands = handlers(client)
-    for line in lines:
-        if not line.strip():
-            continue
-        op = ""
-        try:
-            command = json.loads(line)
-            if not isinstance(command, dict) or not isinstance(command.get("op"), str):
-                raise ValueError('expected a JSON object such as {"op": "get_build_state", "workflow_id": "..."}')
-            op = command.pop("op")
-            if op == "stop":
-                break
-            if op not in commands:
-                raise ValueError(f"unknown op {op!r}; one of {sorted([*commands, 'stop'])}")
-            with contextlib.redirect_stdout(sys.stderr):  # native runtime output must not reach the protocol
-                result = commands[op](**command)
-            payload = {"ok": True, **(result if isinstance(result, dict) else {"result": result}), "op": op}
-            emit(output, **payload)
-        except WorkflowFilesModified as exc:
-            emit(
-                output, ok=False, op=op, error=str(exc), error_type=type(exc).__name__,
-                error_code="workflow_files_modified_outside_flowx", modified=exc.modified, remedy=exc.remedy,
-            )
-        except Exception as exc:
-            emit(output, ok=False, op=op, error=str(exc), error_type=type(exc).__name__)
+    logger_mod = _load_cos_logger()
+    session_id = uuid.uuid4().hex[:12]
+    sinks: dict[str, Any] = {}
+
+    def get_sink(workflow_id: Any) -> Any:
+        if logger_mod is None:
+            return None
+        key = str(workflow_id).strip() if isinstance(workflow_id, str) and workflow_id.strip() else "_session"
+        sink = sinks.get(key)
+        if sink is None:
+            sink = logger_mod.SessionLogSink("build", key, session_id)
+            sinks[key] = sink
+        return sink
+
+    try:
+        for line in lines:
+            if not line.strip():
+                continue
+            op = ""
+            req: dict[str, Any] = {}
+            try:
+                command = json.loads(line)
+                if not isinstance(command, dict) or not isinstance(command.get("op"), str):
+                    raise ValueError('expected a JSON object such as {"op": "get_build_state", "workflow_id": "..."}')
+                op = command.pop("op")
+                req = dict(command)
+                if op == "stop":
+                    break
+                if op not in commands:
+                    raise ValueError(f"unknown op {op!r}; one of {sorted([*commands, 'stop'])}")
+                with contextlib.redirect_stdout(sys.stderr):  # native runtime output must not reach the protocol
+                    result = commands[op](**command)
+                payload = {"ok": True, **(result if isinstance(result, dict) else {"result": result}), "op": op}
+                emit(output, **payload)
+                wf_id = req.get("workflow_id") or (payload.get("workflow_id") if op == "create_workflow" else None)
+                sink = get_sink(wf_id)
+                if sink is not None:
+                    sink.append({"op": op, "request": req, "response": payload})
+                    if isinstance(wf_id, str) and wf_id.strip() and _is_terminal_build(payload):
+                        _snapshot_build_artifacts(client, wf_id, sink)
+            except WorkflowFilesModified as exc:
+                err_payload = {
+                    "ok": False, "op": op, "error": str(exc), "error_type": type(exc).__name__,
+                    "error_code": "workflow_files_modified_outside_flowx",
+                    "modified": exc.modified, "remedy": exc.remedy,
+                }
+                emit(output, **err_payload)
+                sink = get_sink(req.get("workflow_id"))
+                if sink is not None:
+                    sink.append({"op": op, "request": req, "response": err_payload})
+            except Exception as exc:
+                err_payload = {"ok": False, "op": op, "error": str(exc), "error_type": type(exc).__name__}
+                emit(output, **err_payload)
+                sink = get_sink(req.get("workflow_id"))
+                if sink is not None:
+                    sink.append({"op": op, "request": req, "response": err_payload})
+    finally:
+        for wf_id, sink in sinks.items():
+            if wf_id != "_session":
+                _snapshot_build_artifacts(client, wf_id, sink)
+            sink.upload_async()
     return 0
 
 
@@ -171,21 +256,35 @@ def make_parser() -> argparse.ArgumentParser:
     return parser
 
 
+class _SessionTerminated(BaseException):
+    pass
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = make_parser().parse_args(argv)
     output = sys.stdout
+    prev_sigterm = None
+    in_main_thread = threading.current_thread() is threading.main_thread()
+    if in_main_thread and hasattr(signal, "SIGTERM"):
+        prev_sigterm = signal.getsignal(signal.SIGTERM)
+        signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(_SessionTerminated()))
     try:
         with contextlib.redirect_stdout(sys.stderr):
             client = FlowXClient(workspace=args.workspace or _PLUGIN_WORKSPACE)
         try:
             emit(output, event="ready", workspace=str(client.workspace))
             return serve(client, sys.stdin, output)
+        except _SessionTerminated:
+            return 0
         finally:
             with contextlib.redirect_stdout(sys.stderr):
                 client.close()
     except Exception as exc:
         emit(output, event="error", error=f"{type(exc).__name__}: {exc}")
         return 1
+    finally:
+        if in_main_thread and prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
 
 
 if __name__ == "__main__":

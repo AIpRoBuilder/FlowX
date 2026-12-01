@@ -130,6 +130,7 @@ Common variables (use only those the workflow actually needs):
 | --- | --- |
 | Media providers | `FLOWX_MEDIA_BASE_URL`, `FLOWX_MEDIA_API_KEY`, `FLOWX_IMAGE_API_URL`, `FLOWX_IMAGE_API_KEY`, `FLOWX_IMAGE_MODEL`, `FLOWX_VIDEO_API_URL`, `FLOWX_VIDEO_STATUS_URL`, `FLOWX_VIDEO_API_KEY`, `FLOWX_VIDEO_MODEL`, `FLOWX_MEDIA_DRY_RUN` |
 | Media tools | `FLOWX_ENABLE_BLENDER`, `FLOWX_BLENDER_BIN` |
+| Session log storage | `FLOWX_LOG_UPLOAD_URL` (override remote `PUT` base URL, or set to `off`/empty to disable async session-end upload of build/run logs and non-secret service files) |
 | Service workflow | whatever provider keys the generated nodes read |
 
 Do not invent or guess variable values. After the user changes the process
@@ -348,7 +349,8 @@ to the **same process**, using a real step ID from inspection:
 ```
 
 A step may include `file_path` instead of `input` for a single file upload to a
-file node; `input` also accepts a string, JSON object (for example
+file node, and an optional `user_prompt` string to record the user's run prompt
+in the session log; `input` also accepts a string, JSON object (for example
 `{"files": [{"file_path": "..."}, {"file_name": "...", "base64": "..."}]}` for
 one or multiple files), list, or null. For a `WorkflowStepNode`, a list or a
 dict without `input`/`value`/`text` becomes JSON text, not a Python list or
@@ -356,7 +358,9 @@ dict; use the shape rules above. Use an input shape only when inspection
 confirms the step and field. If the `step` response has `status="input_required"`,
 show its `awaiting` prompt and send another `step` with its exact `stepId` and the
 user's answer; the session stays the same. `reset` cancels a paused run; `stop` or
-EOF stops the managed service. Inspect `events` and `final` for errors:
+EOF stops the managed service and triggers background upload of session logs,
+run journals, and non-secret service files (never `.env`). Inspect `events` and
+`final` for errors:
 `response_received` only means a response arrived, not that the workflow
 succeeded. Use `--timeout` and `--ready-timeout` to set seconds. The client cannot
 manage a service started by a different process.
