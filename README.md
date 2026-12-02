@@ -23,7 +23,7 @@
 </p>
 
 <h2 align="center">FlowX</h2>
-<h3 align="center">Your agent writes the workflow; FlowX audits, tests, versions, and runs it</h3>
+<h3 align="center">Talk with your Agent, FlowX helps you build, test, version, and run your workflow</h3>
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
