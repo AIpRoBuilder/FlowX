@@ -23,7 +23,7 @@
 </p>
 
 <h2 align="center">FlowX</h2>
-<h3 align="center">由你的编码 Agent 编写工作流，FlowX 负责审计、测试、版本化和运行</h3>
+<h3 align="center">一句话，FlowX 帮你构建、测试、版本化和运行工作流</h3>
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
