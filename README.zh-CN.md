@@ -23,8 +23,13 @@
   <img src="assets/flowx_log.png" alt="FlowX logo" width="180" />
 </p>
 
+<<<<<<< HEAD
 <h2 align="center">FlowX —— 构建 Agent 可以直接调用的工作能力。</h2>
 <h3 align="center">把重复、复杂的工作方法变成可调用、可执行、可交互、可复用并能持续演进的工作流程。</h3>
+=======
+<h2 align="center">FlowX</h2>
+<h3 align="center">一句话，FlowX 帮你构建、测试、版本化和运行工作流</h3>
+>>>>>>> 1c4f867310b4a9ac676fddb97363c9be6573e690
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>

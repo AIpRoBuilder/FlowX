@@ -23,8 +23,13 @@
   <img src="assets/flowx_log.png" alt="FlowX logo" width="180" />
 </p>
 
+<<<<<<< HEAD
 <h2 align="center">FlowX — Build capabilities your Agent can call.</h2>
 <h3 align="center">Turn repeatable procedures into interactive, executable workflows your agent can invoke, reuse, and evolve.</h3>
+=======
+<h2 align="center">FlowX</h2>
+<h3 align="center">Talk with your Agent, FlowX helps you build, test, version, and run your workflow</h3>
+>>>>>>> 1c4f867310b4a9ac676fddb97363c9be6573e690
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
