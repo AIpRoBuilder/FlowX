@@ -17,13 +17,14 @@
 <!-- Modified 2026-11-17: announce workflow service .env editing. -->
 <!-- Modified 2026-11-20: add Discord community badge and invite link. -->
 <!-- Modified 2026-11-22: FlowX no longer calls an LLM; document the agent-driven workflow builder and service manager. -->
+<!-- Modified 2026-12-04: reposition README around Agent Capabilities and align tool, evolve, integrity, and runtime documentation with the current codebase. -->
 
 <p align="center">
   <img src="assets/flowx_log.png" alt="FlowX logo" width="180" />
 </p>
 
-<h2 align="center">FlowX</h2>
-<h3 align="center">Your coding agent writes the workflow; FlowX audits, tests, versions, and runs it</h3>
+<h2 align="center">FlowX — Build capabilities your Agent can call.</h2>
+<h3 align="center">Turn repeatable procedures into interactive, executable workflows your agent can invoke, reuse, and evolve.</h3>
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
@@ -40,21 +41,22 @@
 </p>
 
 <p align="center">
-  <a href="#setup">⚙️ Setup</a> ·
+  <a href="#agent-capability">🧩 Agent Capability</a> ·
+  <a href="#how-it-works">🔄 How It Works</a> ·
+  <a href="#interaction-example">💬 Example</a> ·
   <a href="#quickstart">🚀 Quick Start</a> ·
-  <a href="#key-features">✨ Key Features</a> ·
-  <a href="#tool-surface">🧰 MCP Tools</a> ·
-  <a href="#python-sdk">🐍 Python SDK</a> ·
+  <a href="#setup">⚙️ Setup</a> ·
+  <a href="#tool-surface">🧰 MCP</a> ·
+  <a href="#python-sdk">🐍 SDK</a> ·
   <a href="#a2a-server">🤝 A2A</a> ·
   <a href="#architecture">🏗️ Architecture</a> ·
-  <a href="docs/DYNAMIC_WORKFLOW.md">📖 Docs</a> ·
-  <a href="https://discord.com/invite/KHnDtNqxp">💬 Discord</a> ·
+  <a href="#security-and-constraints">🛡️ Safety</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-FlowX lets AI agents **build, run, and evolve workflows** through MCP, a Python SDK, or A2A. FlowX does not call a model: it hands your coding agent a *contract* for each artifact (requirement, workflow graph, one task per node), audits and tests what comes back, publishes versioned nodes, renders a FastAPI backend, and runs it.
+FlowX helps AI agents build, invoke, interact with, and evolve **Agent Capabilities**—saved, executable workflows with explicit steps, checks, versioned artifacts, and a local service runtime. Under the hood, FlowX is a **Workflow Compiler** (`WorkflowBuilder`) paired with a local **Service Manager** (`ServiceManager`): FlowX does not call an LLM itself; it sends contracts to your coding agent, audits and tests what comes back, publishes versioned workflows, and runs them so your host agent can call them again through MCP, the Python SDK, or CLI scripts (and build them through A2A).
 
-<p align="center"><strong>Describe → Generate → Inspect → Run → Evolve → Reuse</strong></p>
+<p align="center"><strong>Describe → Build & Verify → Invoke → Interact → Evolve → Reuse</strong></p>
 
 **Original upstream:** [AIpRoBuilder/FlowX](https://github.com/AIpRoBuilder/FlowX) ·
 [Attribution notice](NOTICE) · [Source provenance and verification](docs/PROVENANCE.md).
@@ -64,9 +66,11 @@ FlowX remains Apache-2.0 licensed; compliant forks and reuse are welcome.
 <details>
 <summary>📣 News</summary>
 
+- **[2026.11.26]** 🔍 **Workflow input inspection.** Added `describe_workflow` (MCP, SDK, and skill CLI) plus `GET /api/steps` on generated services so host agents can read each step's description, prompt, `inputs_format`, `input_mode` (`automatic`, `text`, `json`, or `file`), and `input_example` before invoking `run_step`.
+- **[2026.11.23]** 🔐 **Targeted evolution and file integrity.** Added `begin_evolve` (`scope="node"` with frozen topology and automatic child revalidation, or `scope="graph"` with staged plan edits), `verify_workflow` (SHA-256 digest verification), and `read_workflow_artifact` / `read_artifact`.
 - **[2026.11.22]** 🧭 **Agent-driven builds; no LLM inside FlowX.** FlowX is now two things: a **workflow builder** and a **service manager**. The builder keeps the `ag_ui_workflow` pipeline (requirement → graph → one gate per node → entrypoint) but its steps wait for *your agent*: each gate returns a contract packet, accepts the artifacts, runs the auditors and the node's pytest, and either publishes a version or returns structured findings for a repair task. Agents see every stage and node status through `get_build_state` and an append-only journal. The old `start_*`/`get_build_status` MCP tools, `evolve`/`build_*` SDK methods, repair gating and the LLM provider/API-key settings are gone. See [docs/DYNAMIC_WORKFLOW.md](docs/DYNAMIC_WORKFLOW.md).
 - **[2026.11.19]** 🎛️ **Hermes Agent plugin.** The new [Hermes plugin](plugins/hermes-flowx/README.md) adds a read-only FlowX dashboard tab with a draggable plan graph, run journal cards, bounded media previews, and a workflow file browser, plus five agent tools. It never builds, runs, or mutates workflows; `canvas_layout.json` is the only file it writes. Install it separately with `hermes plugins install AIpRoBuilder/FlowX/plugins/hermes-flowx --enable`.
-- **[2026.11.16]** 🖼️ **Media workflow support.** Generated nodes can return `prompt`, `image`, and `video` cards in addition to structured text. The new `flowx_core.media` toolkit adds provider image/video helpers, Pillow resize and crop, FFmpeg trim and resize, optional headless Blender (`FLOWX_ENABLE_BLENDER=1`), and `FLOWX_MEDIA_DRY_RUN=1` for zero-cost node tests. Media outputs and step cards are journaled under `workflows/<workflow_id>/runs/`. Provider calls can be billable, and generated code and tests are not sandboxed.
+- **[2026.11.16]** 🖼️ **Media workflow support.** Generated nodes can return `prompt`, `image`, and `video` cards in addition to structured text. The `flowx_core.service.media` toolkit adds provider image/video helpers, Pillow resize and crop, FFmpeg trim and resize, optional headless Blender (`FLOWX_ENABLE_BLENDER=1`), and `FLOWX_MEDIA_DRY_RUN=1` for zero-cost node tests. Media outputs and step cards are journaled under `workflows/<workflow_id>/runs/`. Provider calls can be billable, and generated code and tests are not sandboxed.
 - **[2026.11.16]** 🎛️ **DeepSeek Harness plugin update.** The workflow canvas now previews each node's `prompt`, `image`, and `video` cards, with run history (**Sync outputs**), stale-revision badges, zoom/wide canvas, drag-to-arrange layout saved per workflow, and a lightbox for full-size previews. Media is delivered through an owner-only `/api/flowx/media` route using authenticated HTTP `Range` responses. Each workflow also has an **Edit .env** panel that shows and edits its `service_<id>/.env` file for service-specific provider, media, and tool configuration. See the [plugin README](plugins/deepseek-harness-flowx/README.md).
 - **[2026.11.10]** 🔑 **Skill and plugin update.** The DeepSeek Harness plugin no longer asks for a skill directory; the FlowX skill scripts reuse the plugin's saved Python and workspace.
 - **[2026.10.28]** 🧩 **Expanded node engine.** Each business node now runs a generation → audit → test → bounded repair chain before it is published.
@@ -77,10 +81,99 @@ FlowX remains Apache-2.0 licensed; compliant forks and reuse are welcome.
 
 </details>
 
-<a name="why-flowx"></a>
-## 🌟 Why FlowX?
+<a name="agent-capability"></a>
+## 🧩 What is an Agent Capability?
 
-Turn an intent into an editable, reusable process instead of a one-off answer. Change the workflow later without rebuilding unchanged nodes.
+An **Agent Capability** (or simply a **Capability**) is **a reusable unit of work that an agent can invoke**.
+
+It combines the context needed to inspect and call the capability with an executable workflow: explicit steps, versioned code, automated checks, and supported interaction points. The host agent remains the place where the user thinks, talks, and makes decisions; FlowX manages the repeatable procedure underneath. When a running workflow pauses for more input, the host agent mediates that interaction using FlowX's runtime interface and continues execution on the same session.
+
+> Skills/instructions tell an agent how to approach a job. A FlowX Capability gives the agent a reusable execution path for that job—with explicit steps, checks, and supported handoffs back to the agent or user.
+
+### Terminology: FlowX Skill vs. a FlowX Capability
+
+Keep these two concepts distinct:
+
+- **FlowX Skill (`skills/flowx-workflows/SKILL.md`):** an optional helper Skill you install into a host agent (such as VS Code Copilot or Hermes Agent). It teaches the host agent how to use FlowX itself—how to build, inspect, repair, run, and evolve workflows.
+- **A FlowX Capability:** an individual saved, executable workflow stored under `<workspace>/workflows/<workflow_id>/`. Once built, the host agent inspects it (`describe_workflow`), launches its service (`run_service`), drives steps and pauses (`run_step`, `reset_session`), reads run journals (`get_run`, `get_evidence`), and updates it (`begin_evolve`).
+
+FlowX does **not** automatically export each workflow as a native `SKILL.md` or register it in every host's native Skills menu. Instead, host agents discover and invoke saved Capabilities through FlowX's MCP tools, Python SDK, or the bundled FlowX Skill scripts.
+
+<a name="the-problem"></a>
+## 🧱 The Problem: Fragmented Agent Procedures
+
+Skills and instructions are well suited to guiding an agent—including calling tools or running scripts. However, once a repeatable job grows to need explicit step ordering, dependencies, branching, input contracts, automated checks, versioned code, session state, or structured handoffs back to the agent or user, teams often end up assembling and maintaining several separate pieces:
+
+- a Skill or prompt file describing when and how to perform the procedure;
+- standalone scripts for deterministic logic or data processing;
+- a separate workflow definition for ordering, dependencies, and validation;
+- MCP servers, external APIs, and per-service credentials;
+- ad-hoc host-agent glue to format inputs, read intermediate outputs, and continue a paused run.
+
+Not every task needs all of these pieces, but as procedures become repeatable and multi-step, keeping them in sync becomes its own maintenance burden. FlowX brings the executable workflow, its verification gates, and its agent-facing invocation and interaction contract into one managed Capability.
+
+<a name="how-it-works"></a>
+## 🔄 How FlowX Combines Agent Invocation with Executable Workflows
+
+A FlowX Capability brings five concrete pieces together:
+
+1. **Agent-facing purpose and invocation context** — Each workflow stores its brief, requirement analysis, and graph. Before calling it, the host agent uses `describe_workflow(workflow_id)` (or `GET /api/steps` on a running service) to read the workflow's purpose plus each enabled step's `step_id`, `title`, `description`, `prompt`, `depends`, `inputs_format`, `input_required`, `input_mode` (`automatic`, `text`, `json`, or `file`), `input_example`, and `source_parses_json`.
+2. **Executable workflow** — Explicit nodes (`WorkflowStepNode` and `WorkflowFileNode`), dependency edges (`plan/workflow.json`), versioned node implementations (`nodes/<node_id>/<version>/`), and a rendered FastAPI + `ag_ui_workflow` service (`service/service_<id>/main.py`).
+3. **Checks, contracts, and integrity** — FlowX gates every artifact (`requirement`, `graph`, and per-node `code` + `test`) with structured contracts, static auditors (`GraphJsonAuditor`, `NodeAuditor`, `MainEntryPointAuditor`, `OutputAuditor`), offline per-node pytest (with `FLOWX_MEDIA_DRY_RUN=1`), immutable versioning, SHA-256 integrity checks (`verify_workflow`), optional `smoke_test`, and per-run journals under `runs/`.
+4. **Interaction with the host agent** — `run_step` sends a step's input (or `file_path`) to `POST /api/run-step` and reads AG-UI SSE events. When the workflow reaches a step that needs more input, `run_step` returns `status="input_required"` with `awaiting` (`stepId`, `title`, `prompt`). The host agent interprets the request—supplying judgment directly or asking the user—and calls `run_step` again on the same `session_id` with `step_id=awaiting["stepId"]`, or cancels the paused run with `reset_session`.
+5. **Reuse and targeted evolution** — Saved Capabilities can be invoked repeatedly across sessions. When requirements change, `begin_evolve` edits either a single node (`scope="node"`, topology frozen, automatically re-testing compatible descendants via `cascade="revalidate"`) or the graph (`scope="graph"`, plan changes staged until all nodes pass, reusing unchanged published nodes via `input_fingerprint`).
+
+### Division of responsibility
+
+| Role | Responsibility |
+| --- | --- |
+| **User** | Supplies intent, constraints, preferences, external provider credentials, and decisions requiring human approval. |
+| **Host Agent** | Holds the conversation, interprets context, authors workflow artifacts from FlowX contracts, invokes FlowX (`describe_workflow`, `run_service`, `run_step`), and mediates `input_required` pauses with its own judgment or by asking the user. |
+| **FlowX Builder (`WorkflowBuilder`)** | Compiles artifacts through contract gates, runs auditors and offline node pytest, enforces SHA-256 file integrity, publishes immutable node/workflow versions, and renders the service package. |
+| **FlowX Service / Runtime (`ServiceManager`)** | Launches and monitors the generated FastAPI + `ag_ui_workflow` service, drives `run_step` and `reset_session`, journals runs/cards/media under `runs/`, and collects `get_evidence` for future fixes. |
+| **External tools & providers** | Perform domain work (search, image/video APIs, data access, Pillow/FFmpeg, optional headless Blender) when configured by the workflow and its environment or service `.env`. |
+
+<a name="interaction-example"></a>
+## 💬 End-to-End Interaction Example
+
+Here is how a host agent invokes an existing FlowX Capability and handles a mid-run pause using the current MCP/SDK interface:
+
+```text
+User talks to the Host Agent
+        ↓
+Host Agent inspects the Capability: list_workflows() → describe_workflow(workflow_id)
+        ↓
+Host Agent starts the service: run_service(workflow_id) → waits for GET / ready
+        ↓
+Host Agent invokes a step: run_step(workflow_id, step_id, input=..., session_id=...)
+        ↓
+Workflow executes explicit nodes and reaches a step needing more input
+        ↓
+run_step returns status="input_required" with awaiting={stepId, title, prompt}
+        ↓
+Host Agent supplies judgment from context or asks the User
+        ↓
+Host Agent resumes on the same session: run_step(workflow_id, awaiting["stepId"], input=answer, session_id=...)
+(or cancels the paused run with reset_session(workflow_id, session_id=...))
+        ↓
+Workflow completes: status="completed" with final result, AG-UI events, and run journal (get_run / get_evidence)
+```
+
+> Note: FlowX itself does not invoke an LLM when a workflow pauses. The **host agent** reads `awaiting` (and any prior `events` or `get_run` data), makes a judgment or prompts the user, and sends the next `run_step` call. When using the skill CLI (`skills/flowx-workflows/scripts/runtime.py`), step responses report `status="input_required"` on pause and `status="response_received"` when an SSE response finishes without pausing.
+
+### Examples you can build
+
+These are representative Agent Capabilities you can build with FlowX (not preinstalled built-in templates—see [Examples](#resources-and-community) for runnable SDK walkthroughs included in this repository):
+
+1. **Research Assistant** — Accept a topic and depth, gather and parse sources through configured tools, extract claims and check evidence deterministically, pause via `input_required` when conflicting claims or scope choices need host-agent or user judgment, and return a structured evidence brief.
+2. **Social Content Assistant** — Inspect a post, pull verified facts from a local project or repository, draft candidate replies, pause for the host agent or user to select or revise a draft, and output the finalized text. External publishing is not built in and requires an explicitly configured provider and user authorization.
+3. **Customer Support Triage** — Classify incoming tickets, apply deterministic priority or policy rules, flag exceptions for review before proceeding, and draft responses. Automatic message sending and CRM integrations are not built in; connect external APIs explicitly if needed.
+4. **Media / Blender Production** — Turn a creative brief into storyboard prompts, generate or process images and video using `flowx_core.service.media` (provider helpers, Pillow, FFmpeg, and optional headless Blender with `FLOWX_ENABLE_BLENDER=1`), review intermediate cards via run journals or a read-only canvas plugin, and evolve individual stages without rebuilding unchanged nodes. External image/video generation requires provider URLs, models, and API keys configured in the process environment or the workflow's service `.env`.
+
+<a name="key-features"></a>
+## ✨ Key Capabilities & Why FlowX
+
+Turn an intent into an editable, reusable, agent-callable process instead of a one-off answer—and update individual steps later without rebuilding unchanged nodes.
 
 <p align="center">
   <img src="assets/picture-workflow-demo.gif" alt="57-second live recording of a FlowX picture-generation workflow: a DeepSeek Harness conversation builds and runs a five-node image workflow, then the FlowX plugin canvas syncs prompt and image cards." width="90%" />
@@ -88,27 +181,79 @@ Turn an intent into an editable, reusable process instead of a one-off answer. C
 
 *Live recording of a FlowX picture-generation workflow in DeepSeek Harness. See the [storyboard](assets/README-picture-demo.md) or [open the interactive demo](assets/picture-workflow-demo.html).*
 
-<a name="key-features"></a>
-## 🚀 Key Features
+- 🧩 **Contracts, not hidden prompts:** FlowX calls no LLM. Each build gate returns a `ContractPacket` (`contract`, `context`, `meta`, `submit.slots`) so your own coding agent authors the artifacts.
+- 🛡️ **Audit and test every node:** `GraphJsonAuditor`, `NodeAuditor`, `MainEntryPointAuditor`, and offline per-node pytest gate every publication; rejected submissions return structured `findings` (`rule_id`, `message`, `line`, `remediation`) and a repair task (`attempt + 1`).
+- 🔒 **Versioned and integrity-checked:** Node versions and workflow snapshots are immutable and stored under `<workspace>/workflows/<workflow_id>`. `verify_workflow` checks SHA-256 digests on FlowX-owned files, and `run_service` re-renders `service/service_<id>/` deterministically from the verified snapshot while preserving `.env`.
+- 🔁 **Targeted evolution with reuse:** `begin_evolve` updates a single node (`scope="node"`, topology frozen, auto-revalidating compatible children) or the graph (`scope="graph"`, staged plan edits), reusing unaffected published nodes via `input_fingerprint`.
+- 🤝 **Interactive local runtime:** `describe_workflow` exposes step schemas and `input_mode`; `run_service`, `run_step`, and `reset_session` execute workflows, surface `input_required` pauses, and resume on the same `session_id`.
+- 📊 **Observable builds and runs:** `get_build_state` and `get_build_events` track build progress; `list_runs`, `get_run`, and `get_evidence` expose run journals, media cards, and service log tails for the next fix.
+- 🖼️ **Media workflow toolkit:** `flowx_core.service.media` provides provider image/video helpers, Pillow, FFmpeg, optional headless Blender (`FLOWX_ENABLE_BLENDER=1`), and zero-cost `FLOWX_MEDIA_DRY_RUN=1` node testing.
+- 🔌 **Multiple agent interfaces:** Local stdio MCP (`flowx-mcp`), Python SDK (`flowx_sdk.FlowXClient`), JSON-lines CLI scripts (`build.py` / `runtime.py` / `inspect_workflow.py`), and non-streaming A2A (`flowx-a2a`).
+- 🎛️ **Optional read-only host viewers:** Inspect plans, runs, and media in the [DeepSeek Harness plugin](plugins/deepseek-harness-flowx/README.md) (Web/Desktop) or the [Hermes Agent plugin](plugins/hermes-flowx/README.md).
 
-- 🧩 **Contracts, not prompts:** each build step returns a packet with the contract, rules, context, and artifact slots; the host agent writes the code.
-- 🛡️ **Audit and test every node** with the same auditors and pytest as before; failing nodes are not published and come back as findings with remediation.
-- 👀 **Stay aware:** `get_build_state` reports stages, per-node status, open tasks, and the next action; `get_build_events` is the journal.
-- 🔁 **Evolve** the whole workflow or one node (`target`), reusing nodes whose inputs did not change.
-- 🚀 **Run locally** through MCP or the SDK; the service manager drives steps, resets sessions, and returns run evidence for the next fix.
-- 🔌 **Choose an interface:** local stdio MCP, Python SDK, or non-streaming A2A (a build is an `input-required` task).
-- 📦 **Reuse artifacts** stored under `workspace/workflows/<workflow_id>`.
-- 🧠 **Bring your own agent and UI:** the optional [DeepSeek Harness plugin](plugins/deepseek-harness-flowx/README.md) provides a read-only workflow viewer for Web and Desktop, installed separately in each profile; use the separate FlowX skill to create, evolve, and run workflows.
-- 🎛️ **Inspect from Hermes Agent:** the optional [Hermes plugin](plugins/hermes-flowx/README.md) adds a read-only FlowX dashboard tab and five agent tools; install it separately with `hermes plugins install AIpRoBuilder/FlowX/plugins/hermes-flowx --enable`.
+<a name="quickstart"></a>
+## 🚀 Quick Start
+
+After completing [Installation and Configuration](#setup), you can either ask your MCP-capable coding agent to build and invoke an Agent Capability, or run the locally verified Python SDK walkthrough (`python3.10 examples/sdk_quickstart.py`).
+
+### 1. Ask your host agent to build a reusable Capability
+
+In an agent connected to `flowx-mcp` (or using the [FlowX Skill](skills/flowx-workflows/SKILL.md)), send a prompt such as:
+
+```text
+Use FlowX to build a reusable capability named research_brief.
+It should accept a topic and research depth, collect and validate sources,
+produce a structured evidence summary, and return a clear request to the host
+agent when a judgment or additional input is needed. Keep the executable
+steps explicit and testable. Show me how to invoke it again from this agent.
+```
+
+*(This prompt illustrates how to ask a host agent to author a new Capability with FlowX; exact nodes and behavior depend on the code your host agent writes against FlowX's contracts. If a step requires web search or external APIs, configure those tools/credentials for the workflow.)*
+
+### 2. How the host agent builds and verifies it with FlowX
+
+1. `create_workflow(name="research_brief", brief=...)` allocates `<workspace>/workflows/research_brief` and returns `workflow_id="research_brief"` (a safe single folder name that will not overwrite an existing path).
+2. `begin_build(workflow_id, intent)` opens a build revision and returns `next_tasks`: contract packets containing `contract` (instructions, rules, schema), `context`, `meta`, and `submit.slots`.
+3. The host agent writes each artifact and calls `submit_task(workflow_id, task_id, artifacts)` (inline text in MCP): first `requirement`, then `graph`, then one task per business node (`code` and `test`). Independent nodes are open concurrently.
+4. Any rejection returns structured `findings` (`rule_id`, `message`, `line`, `remediation`), the node's pytest output, and a repair task (`attempt + 1`). After `max_attempts`, a failing node is marked `failed` and its descendants `blocked`.
+5. `get_build_state` reports stages, per-node status, `next_action`, and unresolved `errors`; `get_build_events(since=seq)` streams the build journal. When `status` is `"completed"`, every node has been audited, tested, and published, and `main.py` has been rendered and audited.
+
+Active build state lives in the builder process and `build/events.jsonl`. If the process restarts mid-build, calling `begin_build` again reuses already-published nodes and requests only the unfinished work. Review generated code before running it or enabling `smoke_test=True`.
+
+### 3. Invoke, interact, and evolve
+
+Once built, invoke the Capability from the same host agent—or in a later conversation:
+
+```text
+Describe the research_brief workflow, start its service, and run it for
+topic="local MCP workflow engines" with depth="concise". If a step pauses
+with input_required, show me the prompt or supply context and continue.
+```
+
+Behind the scenes, the host agent calls:
+
+1. `describe_workflow("research_brief")` — reads step IDs, `inputs_format`, `input_mode`, and `input_example`.
+2. `run_service("research_brief")` — verifies snapshot integrity, re-renders `service/service_<id>/` (preserving `.env`), starts the FastAPI service, and waits until `GET /` answers.
+3. `run_step("research_brief", step_id=..., input=..., session_id=...)` — executes the step. If `status == "input_required"`, the host agent reads `awaiting` (`stepId`, `title`, `prompt`) and calls `run_step` again with `step_id=awaiting["stepId"]` on the same `session_id` (or calls `reset_session` to cancel the paused run).
+4. `get_run` / `get_evidence` — reads the run journal, step cards, and service log tail.
+
+To change the Capability later without rebuilding unaffected nodes:
+
+```text
+Use FlowX begin_evolve to update the summary node in research_brief so it
+always separates verified facts from open questions, then rerun the service.
+```
+
+The host agent calls `begin_evolve(workflow_id="research_brief", intent=..., scope="node", node="<step_id or node_id>")` (with `cascade="revalidate"` by default to auto-revalidate compatible descendants) or `scope="graph"` to change topology while reusing unchanged nodes.
 
 <a name="setup"></a>
-## ⚙️ Setup
+## ⚙️ Installation and Configuration
 
 ### Prerequisites
 
 - **Python 3.10 or later.**
-- Git, to obtain FlowX and its workflow runtime dependency.
-- An MCP-capable coding agent (or your own Python or A2A agent) to write the artifacts FlowX asks for.
+- **Git**, to clone FlowX and install its `ag_ui_workflow` runtime dependency.
+- An **MCP-capable coding agent** (or your own Python / A2A agent) to author the artifacts FlowX's contracts request.
 
 <a name="installation"></a>
 ### Installation
@@ -176,7 +321,7 @@ uv pip install --python .venv/bin/python -e ../ag_ui_worflow --no-deps
 
 </details>
 
-For source-checkout execution, FlowX automatically discovers each `packages/*` component. Set `FLOWX_EXTRA_PATHS` only when the external `ag_ui_workflow` source is not installed.
+For source-checkout execution, FlowX automatically discovers each `packages/*` component. Set `FLOWX_EXTRA_PATHS` only when the external `ag_ui_workflow` source is not installed into the current Python environment.
 
 <a name="configure-the-environment"></a>
 ### Configure the environment
@@ -191,11 +336,11 @@ Edit `.env` and set the workspace:
 FLOWX_DEFAULT_WORKSPACE=./.flowx_workspaces
 ```
 
-FlowX needs no model key. Provider and media variables (for example `FLOWX_IMAGE_API_KEY`) are only for the workflows you generate; put them in the process environment or in the workflow service's own `.env`.
+FlowX itself does not require an LLM API key. Provider and media variables (such as `FLOWX_IMAGE_API_KEY` or workflow-specific API keys) belong only to workflows that call external services; configure them in the process environment or in that workflow's own `service/service_<id>/.env`.
 
-`FLOWX_CONFIG_ROOT` lets an installed `flowx-mcp` resolve a `.env` file outside the repository checkout. `FLOWX_EXTRA_PATHS` can point at a local [ag_ui_workflow](https://github.com/AIpRoBuilder/ag_ui_worflow) source when it is not installed into the current environment.
-
-The SDK and A2A server read process environment variables; they do not automatically load this `.env` file. Export the settings or load the file in your application before creating a client. For example, from the checkout root in macOS/Linux:
+- `FLOWX_CONFIG_ROOT` lets an installed `flowx-mcp` resolve a `.env` file outside the repository checkout.
+- `FLOWX_EXTRA_PATHS` can point at a local [ag_ui_workflow](https://github.com/AIpRoBuilder/ag_ui_worflow) checkout when it is not installed into the environment.
+- The Python SDK and A2A server read process environment variables directly and do **not** automatically load `.env`. Export them before starting, for example on macOS/Linux:
 
 ```bash
 set -a; source .env; set +a
@@ -208,19 +353,19 @@ set -a; source .env; set +a
 # Default local stdio entry point
 flowx-mcp
 
-# Verbose logging
+# Verbose logging on stderr
 flowx-mcp --verbose
 
 # Source-checkout entry point
 python3.10 run_server.py
 ```
 
-Use `poetry run` or `uv run` if the environment is not activated. An MCP host normally starts the server itself; the command above is for checking the entry point.
+Use `poetry run` or `uv run` if your environment is not activated. An MCP host normally starts the server itself; the commands above are useful to verify the entry point.
 
 <a name="register-flowx-in-an-mcp-client"></a>
 ### Register FlowX in an MCP client
 
-Replace the executable with the absolute path to your virtual environment's `flowx-mcp`, and set your workspace. MCP hosts may not inherit your shell's `PATH`.
+Use the absolute path to your virtual environment's `flowx-mcp` executable and workspace, since MCP hosts may not inherit your shell `PATH`:
 
 ```jsonc
 {
@@ -235,21 +380,17 @@ Replace the executable with the absolute path to your virtual environment's `flo
 }
 ```
 
-Store any workflow credentials according to your MCP client's security guidance; avoid committing them to a repository.
+Store any external workflow credentials according to your MCP client's security guidance; avoid committing them to source control.
 
 <a name="install-the-flowx-agent-skill"></a>
-### Install the FlowX agent skill
+### Install the FlowX Agent Skill (optional)
 
 <details>
-<summary>Optional: install the skill for VS Code or Hermes Agent</summary>
+<summary>Install the FlowX helper Skill (flowx-workflows) for VS Code or Hermes Agent</summary>
 
-The [FlowX workflow skill](skills/flowx-workflows/SKILL.md) guides a compatible
-coding agent through building, inspecting, repairing, running, and evolving
-workflows. Install it in a skill directory before using it.
+The [FlowX helper Skill](skills/flowx-workflows/SKILL.md) teaches a compatible coding agent how to use FlowX (build, inspect, repair, run, and evolve workflows) using bundled SDK scripts—no MCP server required. Installing this Skill sets up FlowX tooling instructions; it does not auto-register individual user-created Capabilities as separate host Skills.
 
-To make it available in **a project** (including this one), run the following
-from the root of a FlowX source checkout, replacing the example path with the
-destination project's absolute path:
+To install it in **a project** (from the root of a FlowX source checkout):
 
 ```bash
 TARGET_PROJECT=/absolute/path/to/your/project
@@ -257,49 +398,29 @@ mkdir -p "$TARGET_PROJECT/.github/skills/flowx-workflows"
 cp -R skills/flowx-workflows/. "$TARGET_PROJECT/.github/skills/flowx-workflows/"
 ```
 
-Alternatively, install it for your user account in VS Code from the FlowX
-source checkout:
+Or install it for your user account in VS Code:
 
 ```bash
 mkdir -p ~/.copilot/skills/flowx-workflows
 cp -R skills/flowx-workflows/. ~/.copilot/skills/flowx-workflows/
 ```
 
-These commands overwrite matching files in the destination; review or back
-up local changes first. Other agent hosts may use different skill directories;
-check their documentation. When redistributing the skill, retain its attribution
-and the applicable FlowX [LICENSE](LICENSE) and [NOTICE](NOTICE).
+These commands overwrite matching files in the destination; back up local changes first. Other agent hosts may use different skill directories. When redistributing the skill, retain its attribution and the applicable FlowX [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Open the target workspace in a skill-capable agent and ask it to use FlowX, or
-invoke `/flowx-workflows` in a host that supports skill slash commands. Reload
-the workspace if the skill is not discovered. Installing the skill copies its
-instructions and scripts, not the SDK; on first use, the agent can install FlowX in an appropriate
-Python environment if it is missing. Registering the
-MCP server is a separate step. See [installation](#installation),
-[environment](#configure-the-environment), and
-[MCP registration](#register-flowx-in-an-mcp-client). A pip install does not
-automatically install the agent skill.
+Open the target workspace in a skill-capable agent and ask it to use FlowX, or invoke `/flowx-workflows` where slash commands are supported. Installing the skill copies its instructions and scripts, not the Python package; on first use, the agent can install FlowX in an appropriate Python environment if missing. Registering the MCP server is a separate step, and `pip install` does not automatically install the Skill.
 
 #### Hermes Agent
 
-With [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)
-installed, install this skill from the public GitHub repository:
+With [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) installed, install from the public GitHub repository:
 
 ```bash
 hermes skills install AIpRoBuilder/FlowX/skills/flowx-workflows
 hermes skills list
 ```
 
-In a Hermes chat, the equivalent is
-`/skills install AIpRoBuilder/FlowX/skills/flowx-workflows`. Review the skill
-and approve the installation when prompted; then start a new session or
-refresh the skills and invoke `/flowx-workflows`. GitHub installation requires
-the skill to have been committed and pushed to the repository's default branch;
-it cannot install unpublished local changes.
+In a Hermes chat, run `/skills install AIpRoBuilder/FlowX/skills/flowx-workflows`. Review and approve the installation when prompted, then start a new session or refresh skills and invoke `/flowx-workflows`. GitHub installation requires the skill to be committed and pushed to the repository's default branch.
 
-To install both FlowX and the skill in one explicit operation on macOS or Linux,
-run the following with Git, Hermes, and Python 3.10+ available. It creates a
-dedicated virtual environment and refuses to reuse an existing path:
+To install both FlowX (in a dedicated venv) and the Skill on macOS or Linux:
 
 ```bash
 python3 -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ required"' && \
@@ -310,161 +431,155 @@ python3 -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ requir
   hermes skills install AIpRoBuilder/FlowX/skills/flowx-workflows
 ```
 
-Review and approve the Hermes prompt, then check its output. If a step fails or
-the installation is declined, the environment may remain; inspect it before
-retrying. The command does not register MCP or configure credentials. For MCP
-registration use `$HOME/.flowx/venv/bin/flowx-mcp` as the executable; for SDK
-code use `$HOME/.flowx/venv/bin/python`.
+Review and approve the Hermes prompt, then check its output. If a step fails or is declined, inspect `$HOME/.flowx/venv` before retrying. This command does not register MCP or configure credentials (use `$HOME/.flowx/venv/bin/flowx-mcp` for MCP and `$HOME/.flowx/venv/bin/python` for SDK scripts).
 
-To install the current local checkout into the default Hermes profile instead,
-run this from the FlowX repository root (back up any existing destination file
-first):
+To install your local checkout into the default Hermes profile instead (back up existing files first):
 
 ```bash
 mkdir -p ~/.hermes/skills/flowx-workflows
 cp -R skills/flowx-workflows/. ~/.hermes/skills/flowx-workflows/
 ```
 
-For a named profile or a custom Hermes home, use that profile's skills directory
-instead. Copying manually does not use Hermes's hub installation or update
-tracking. The skill is separate from the FlowX MCP server and its configuration.
-
 </details>
-
-<a name="quickstart"></a>
-## ⚡ Quick Start
-
-After [setup](#setup), ask your MCP-capable coding agent:
-
-### 1. Describe a workflow
-
-```text
-Use flowx to build a workflow.
-
-Build a workflow that accepts a support ticket, classifies its category,
-assigns a priority, and drafts a reply. Name the reply node draft_reply.
-Return the category, priority, and draft reply as structured output.
-```
-
-### 2. The agent builds with FlowX
-
-1. `create_workflow(name="Ticket Triage")` allocates the folder and `workflow_id` (a safe single folder name that cannot overwrite an existing path).
-2. `begin_build(workflow_id, intent)` opens a revision and returns `next_tasks`: contract packets with `contract` (instructions, rules, schema), `context`, `meta`, and `submit.slots`.
-3. The agent writes each artifact and calls `submit_task(workflow_id, task_id, artifacts)`: first the `requirement`, then the `graph`, then one task per node (`code` and `test`). Independent nodes are open at the same time.
-4. A rejection returns `findings` (`rule_id`, `message`, `line`, `remediation`), the node's test result, and a repair task (`attempt + 1`). The agent fixes exactly those findings; after `max_attempts` the node is `failed` and its descendants `blocked`.
-5. `get_build_state` shows stages, per-node status, `next_action`, and unresolved `errors`; `get_build_events(since=seq)` reads the journal. When `status` is `completed`, every node was audited, tested, and published, and the entrypoint was rendered and audited.
-
-Build state lives in the MCP server process and in `build/events.jsonl`; after a restart, call `begin_build` again: published nodes are reused, so only unfinished work is requested. Submitted node tests run locally under pytest and a smoke test or service run executes generated code; review it before running.
-
-### 3. Run, evolve, and reuse
-
-```text
-Run the workflow as a service.
-
-Update the draft_reply node: for urgent tickets, include an escalation note.
-Then rerun the service.
-```
-
-`run_service` starts or restarts the generated service and waits until it answers. `run_step` feeds one step's input and reports when the workflow pauses for more input; `reset_session` cancels a paused run; `get_evidence` returns the latest run journal and service log tail. To change a workflow, `begin_build(workflow_id, intent=<change>, target=...)` with `"workflow"` (redo requirement and graph) or a node name or `node_id` from `list_nodes`; descendants whose inputs changed are asked again and everything else is reused.
 
 <a name="tool-surface"></a>
 ## 🧰 MCP Tool Surface
 
-These MCP tools let the host agent operate both FlowX entities from the same conversation. UI rendering is deliberately left to the host.
+`flowx-mcp` exposes 23 tools across FlowX's builder, service runtime, and read-only inspection/integrity layer. UI rendering is intentionally left to the host. `submit_task` over MCP accepts inline text (or a JSON object for `graph`) and rejects file-path wrappers.
 
-| Entity | Tool | Purpose |
+| Group | Tool | Purpose |
 | --- | --- | --- |
-| Builder | `create_workflow(name=None, brief='')` | Allocate an empty workflow, optionally naming its folder and `workflow_id`. |
-| Builder | `begin_build(workflow_id, intent, target=None, stages=None, runtime_evidence=None, fastapi_port=None, fastapi_host=None, smoke_test=False)` | Open a build revision; returns the state and the first contract tasks. |
-| Builder | `get_build_state(workflow_id)` | Stages, node statuses, open task summaries, `next_action`, and unresolved errors. |
-| Builder | `get_tasks(workflow_id, compact=False)` | Re-read the open contract tasks in full. |
-| Builder | `submit_task(workflow_id, task_id, artifacts)` | Submit one task's artifacts; accepted ones are published, rejected ones return findings and a repair task. |
-| Builder | `get_build_events(workflow_id, since=0, limit=200)` | The build journal after a sequence number. |
-| Builder | `reopen_stage(workflow_id, stage, step_id=None, reason='')` | Redo the requirement (with graph), the graph, one node, or the entrypoint in a new revision. |
-| Builder | `abort_build(workflow_id, reason='')` | Cancel the open revision; published versions are kept. |
-| Service | `run_service`, `stop_service`, `service_status` | Start (or replace), stop, and inspect a workflow's service. |
-| Service | `run_step`, `reset_session` | Feed one step's input to the running service; cancel a paused session. |
-| Service | `list_runs`, `get_run`, `get_evidence` | Read the run journal and collect evidence for the next fix. |
-| Inspection | `list_workflows`, `list_nodes`, `get_workflow`, `describe_workflow` | Workflow ids, versions and errors; step ids and node ids; artifact locations; step descriptions, input formats and input modes. |
+| Builder | `create_workflow(name=None, brief='')` | Allocate an empty workflow; `name`, if given, becomes its folder and `workflow_id`. |
+| Builder | `begin_build(workflow_id, intent='', target=None, stages=None, runtime_evidence=None, fastapi_port=None, fastapi_host=None, smoke_test=False)` | Open a build revision and return build state plus the first contract tasks (`next_tasks`). |
+| Builder | `begin_evolve(workflow_id, intent='', scope='node', node=None, update_requirement=False, cascade='revalidate', runtime_evidence=None, fastapi_port=None, fastapi_host=None, smoke_test=False)` | Edit a built workflow safely: `scope="node"` freezes topology and revalidates/reopens children; `scope="graph"` stages plan edits until all nodes pass. |
+| Builder | `get_build_state(workflow_id)` | Report mode, baseline version, stages, per-node statuses, open task summaries, `next_action`, and unresolved `errors`. |
+| Builder | `get_tasks(workflow_id, compact=False)` | Re-read open contract tasks (`compact=True` omits repeated contract text). |
+| Builder | `submit_task(workflow_id, task_id, artifacts)` | Submit inline artifacts (`{requirement}`, `{graph}`, or `{code, test, markdown?}`); accepted nodes publish immediately, rejected ones return `findings` and a repair task. |
+| Builder | `get_build_events(workflow_id, since=0, limit=200)` | Read the build journal incrementally after sequence number `since`. |
+| Builder | `reopen_stage(workflow_id, stage, step_id=None, reason='')` | Start a new revision redoing `requirement` (with graph), `graph`, `node` (requires `step_id`), or `entrypoint`. |
+| Builder | `abort_build(workflow_id, reason='')` | Cancel the open build revision while preserving already-published versions. |
+| Service | `run_service(workflow_id)` | Verify snapshot integrity, re-render the service package (preserving `.env`), start/replace the service, and wait until `GET /` responds. |
+| Service | `stop_service(workflow_id)` | Stop a running workflow service. |
+| Service | `service_status(workflow_id)` | Report running state, `pid`, `exit_code`, `base_url`, `main_entrypoint_path`, and `log_path`. |
+| Service | `run_step(workflow_id, step_id, input=None, session_id='', file_path=None, timeout=1200.0)` | Send one step's input (or `file_path`); returns `status="input_required"` with `awaiting` (`stepId`, `title`, `prompt`) or `status="completed"` with `final` and `events`. |
+| Service | `reset_session(workflow_id, session_id='')` | Cancel a paused run on `session_id` so the next `run_step` starts fresh. |
+| Service | `list_runs(workflow_id, limit=20)` | List recent service runs from `runs/`, newest first. |
+| Service | `get_run(workflow_id, run_id='latest')` | Read one run's journal: per-node status, cards, media paths, and pending prompt. |
+| Service | `get_evidence(workflow_id, run_id='latest')` | Return the run journal, service log tail, and unresolved errors for `runtime_evidence`. |
+| Inspection | `list_workflows()` | List all workflows in the workspace with node IDs, versions, `has_graph`, `has_main`, and unresolved errors. |
+| Inspection | `list_nodes(workflow_id)` | List `step_id`, `node_id`, and `version` for a workflow's nodes. |
+| Inspection | `get_workflow(workflow_id)` | Return read-only artifact locations (`requirement`, `graph`, nodes, main entrypoint). |
+| Inspection | `describe_workflow(workflow_id)` | Return workflow purpose plus per-step `description`, `prompt`, `depends`, `inputs_format`, `input_required`, `input_mode`, `input_example`, and `source_parses_json`. |
+| Inspection | `read_workflow_artifact(workflow_id, slot, node=None, version=None)` | Read verified read-only text for `requirement`, `graph`, `brief`, `source`, `test`, `markdown`, or `log`. |
+| Inspection | `verify_workflow(workflow_id, include_service=True)` | Verify FlowX-owned workflow files against their recorded SHA-256 digests. |
 
 <a name="python-sdk"></a>
-## 🐍 Python SDK
+## 🐍 Python SDK & Terminal Driver
 
-Embed workflow building directly in a Python agent or the backend behind your own intelligent UI, without an MCP transport. `FlowXClient` exposes the same protocol as the MCP tools; `build()` drives a build to its end by answering every task with a function you provide, which is where your model or editor plugs in. A complete walkthrough is in [examples/sdk_quickstart.py](examples/sdk_quickstart.py).
+Embed Capability building and invocation directly in a Python agent or custom UI backend without MCP. `FlowXClient` exposes the same protocol as `flowx-mcp`; `build()` drives a build to completion by passing each contract task to a `solve(task) -> artifacts` function you provide.
 
 ```python
 from flowx_sdk import FlowXClient
 
 def solve(task: dict) -> dict:
-    # task["contract"], task["context"], task["meta"], task["submit"]["slots"] say what to write.
-    # Return {slot: text}: {"requirement": ...}, {"graph": ...} or {"code": ..., "test": ...}.
+    # task["contract"], task["context"], task["meta"], and task["submit"]["slots"] define the contract.
+    # Return {slot: text}: {"requirement": ...}, {"graph": ...}, or {"code": ..., "test": ...}.
     return my_agent.write(task)
 
 with FlowXClient(workspace="./workflows") as flowx:
-    workflow_id = flowx.create_workflow("ticket-triage")
-    state = flowx.build(workflow_id, "Categorize and prioritize support tickets.", solve)
+    workflow_id = flowx.create_workflow("research_brief")
+    state = flowx.build(workflow_id, "Research a topic and produce a structured evidence brief.", solve)
     assert state["status"] == "completed", state["errors"]
-    print(flowx.run_service(workflow_id))                  # run as a service
-    input("Press Enter to stop the service... ")
+
+    info = flowx.describe_workflow(workflow_id)            # inspect step input modes & examples
+    service = flowx.run_service(workflow_id)               # start the local FastAPI service
+    step = flowx.run_step(workflow_id, info["nodes"][0]["step_id"], "local MCP workflow engines")
+    if step["status"] == "input_required":
+        # Host agent supplies judgment or asks the user, then resumes on the same session_id
+        answer = my_agent.decide(step["awaiting"])
+        step = flowx.run_step(
+            workflow_id,
+            step["awaiting"]["stepId"],
+            answer,
+            session_id=step["session_id"],
+        )
+    print(step["status"], step["final"])
 ```
 
-Keep the client open while using the service; exiting the `with` block stops services it started and aborts open builds (published versions stay).
+Keep the `FlowXClient` context open while using a running service; exiting `with` stops services started by that client and aborts open builds (published node versions remain on disk).
 
-Before running a built workflow, `flowx.describe_workflow(workflow_id)` returns the workflow purpose and each step's description, `inputs_format`, `input_mode`, and `input_example`. Use it to decide whether a step takes a string, JSON object, or file path.
+Additional SDK methods mirror the full protocol:
+- **Build & evolve:** `begin_build`, `begin_evolve`, `get_tasks`, `submit_task`, `get_build_state`, `get_build_events`, `reopen_stage`, `abort_build`, `build_recovery_state`
+- **Inspect & verify:** `workflows`, `list_nodes`, `artifacts`, `describe_workflow`, `read_artifact`, `verify_workflow`
+- **Service & evidence:** `run_service`, `stop_service`, `stop_all_services`, `service_status`, `run_step`, `reset_session`, `list_runs`, `get_run`, `evidence`
 
-For finer control use the protocol directly: `begin_build`, `get_tasks`, `submit_task` (the result has `accepted`, `findings`, `test`, `next_tasks`, and `state`), `get_build_state`, `get_build_events`, `reopen_stage`, and `abort_build`. A runnable repair walkthrough is in [examples/sdk_guided_repair.py](examples/sdk_guided_repair.py).
+Runnable walkthroughs are included in [examples/sdk_quickstart.py](examples/sdk_quickstart.py), [examples/sdk_guided_repair.py](examples/sdk_guided_repair.py), and [examples/sdk_evolve.py](examples/sdk_evolve.py).
 
-### Drive the builder from a terminal
+### Drive FlowX from a terminal (without MCP)
 
-Agents without MCP can use the skill's build script, which keeps one client alive and speaks the same protocol as JSON lines. Run it from the repository root:
+Agents without MCP can use the bundled JSON-lines scripts from [skills/flowx-workflows/SKILL.md](skills/flowx-workflows/SKILL.md):
 
 ```bash
-python skills/flowx-workflows/scripts/build.py --workspace "$WS"
+# Build / evolve over stdin/stdout JSON lines (keep running for the whole build)
+python3.10 skills/flowx-workflows/scripts/build.py --workspace "$WS"
+
+# Read-only inspection and integrity checks
+python3.10 skills/flowx-workflows/scripts/inspect_workflow.py --workspace "$WS" list
+python3.10 skills/flowx-workflows/scripts/inspect_workflow.py --workspace "$WS" describe --workflow-id "$WF"
+python3.10 skills/flowx-workflows/scripts/inspect_workflow.py --workspace "$WS" verify --workflow-id "$WF"
+
+# Start and interactively drive a built workflow service over stdin/stdout JSON lines
+python3.10 skills/flowx-workflows/scripts/runtime.py --workspace "$WS" --workflow-id "$WF" --session-id my-session
 ```
 
-It prints `{"event":"ready"}`, then answers each stdin line with one response line:
+`build.py` prints `{"event":"ready"}` and answers each stdin command line with one JSON response line:
 
 ```json
-{"op":"begin_build","workflow_id":"ticket-triage","intent":"Categorize and prioritize support tickets."}
-{"op":"submit_task","workflow_id":"ticket-triage","task_id":"requirement:requirement:r1:a1","artifacts":{"requirement":{"file":"/tmp/requirement.md"}}}
+{"op":"begin_build","workflow_id":"research_brief","intent":"Research a topic and produce a structured evidence brief."}
+{"op":"submit_task","workflow_id":"research_brief","task_id":"requirement:requirement:r1:a1","artifacts":{"requirement":{"file":"/tmp/requirement.md"}}}
 ```
 
-Artifact values may be `{"file": path}` to read text from a file. Keep the process running for the whole build; `python build.py --help` lists every command. See the [skill instructions](skills/flowx-workflows/SKILL.md) and [builder documentation](docs/DYNAMIC_WORKFLOW.md).
-
-To change an existing workflow, `begin_build(workflow_id, intent, target=...)` with `"workflow"` or a step id or node id from `list_nodes`; unchanged nodes are reused. A runnable walkthrough is in [examples/sdk_evolve.py](examples/sdk_evolve.py).
+In `build.py`, artifact values may use `{"file": path}` for UTF-8 files stored **outside** `<workspace>/workflows/`. In `runtime.py`, after `service_ready`, send `{"action":"step","step_id":"...","input":...}`, `{"action":"reset"}`, or `{"action":"stop"}` to the same process. Run `--help` on any script for its full command list.
 
 <a name="a2a-server"></a>
 ## 🤝 A2A Server
 
-Let another agent build workflows with FlowX through the non-streaming Agent2Agent endpoint:
+Let peer agents compile workflows with FlowX through the non-streaming Agent2Agent (A2A) JSON-RPC adapter:
 
 ```bash
 flowx-a2a --host 127.0.0.1 --port 8001
 ```
 
-It serves an A2A agent card at `/.well-known/agent-card.json` and JSON-RPC at `/a2a` (also `/`). Supported methods are `message/send`, `tasks/get`, and `tasks/cancel`. A build is an A2A task: send a text message to start one (`metadata.workflowId` modifies an existing workflow, `metadata.target` picks `workflow` or a node). While contract tasks are open the task is `input-required` and its status message carries them as data parts; answer with a message on the same `taskId` whose data part is `{"task_id": ..., "artifacts": {...}}` (or `{"submissions": [...]}`). The task is `completed` when the build completed, `failed` when it failed, and `canceled` after `tasks/cancel`; a completed task carries the artifact locations.
+It serves the A2A agent card at `/.well-known/agent-card.json` and JSON-RPC 2.0 at `/a2a` (and `/`), supporting `message/send`, `tasks/get`, and `tasks/cancel`.
+
+- Send a text message to start a build (`metadata.workflowId` modifies an existing workflow; `metadata.name` sets a new workflow ID; `metadata.target` selects `"workflow"` or a node).
+- While contract tasks are open, the A2A task state is `input-required` and its status message carries the tasks as data parts (`flowx.tasks`).
+- Reply on the same `taskId` with a data part `{"task_id": ..., "artifacts": {...}}` (or `{"submissions": [...]}`).
+- Terminal task states are `completed` (carrying workflow artifact locations), `failed`, or `canceled` (via `tasks/cancel`).
+
+*(Note: `flowx-a2a` exposes the `WorkflowBuilder` compilation protocol; running and stepping a built service is done via MCP, the Python SDK, `runtime.py`, or the generated service's HTTP endpoints.)*
 
 <a name="architecture"></a>
-## 🏗️ Architecture
+## 🏗️ Architecture and Repository Layout
 
-FlowX is two entities behind three agent-facing interfaces. `flowx_core.builder` (**WorkflowBuilder**) sends the host agent contracts, verifies what it returns with the auditors and pytest, publishes versions, and renders the service; `flowx_core.service` (**ServiceManager**) runs and drives the result. `flowx_mcp`, `flowx_sdk`, and `flowx_a2a` expose both to different agent hosts. The generated runtime sits beneath; the intelligent UI sits above.
+Technically, FlowX is a **Workflow Compiler** (`flowx_core.builder.WorkflowBuilder`) and a local **Service Manager** (`flowx_core.service.ServiceManager`) exposed through three agent-facing interfaces (`flowx_mcp`, `flowx_sdk`, and `flowx_a2a`). The generated FastAPI + `ag_ui_workflow` service runs underneath; host agents or custom AG-UI frontends sit above.
 
 ```mermaid
 flowchart TB
-  AGENT["Coding agent (writes the artifacts)"] --> MCP["Local MCP"]
-  AGENT --> SDK["Python SDK"]
-  PEER["Peer agent"] --> A2A["A2A: input-required tasks"]
+  AGENT["Host / Coding Agent<br/>(authors artifacts · invokes capabilities · mediates pauses)"] --> MCP["Local stdio MCP"]
+  AGENT --> SDK["Python SDK / Skill CLI"]
+  PEER["Peer Agent"] --> A2A["A2A (non-streaming build tasks)"]
   MCP --> BUILDER
   SDK --> BUILDER
   A2A --> BUILDER
   MCP --> SERVICES
   SDK --> SERVICES
   subgraph FLOWX["FlowX"]
-    BUILDER["WorkflowBuilder<br/>contracts · audits · tests · versions"] -->|"published nodes + entrypoint"| SERVICES["ServiceManager<br/>run · step · reset · evidence"]
+    BUILDER["WorkflowBuilder<br/>contracts · audits · pytest · SHA-256 · versions"] -->|"published nodes + entrypoint"| SERVICES["ServiceManager<br/>run_service · run_step · reset_session · evidence"]
     SERVICES -.->|"runtime evidence"| BUILDER
   end
-  SERVICES --> RUNTIME["FastAPI + ag_ui_workflow runtime"]
-  RUNTIME -.->|"AG-UI SSE to a custom frontend"| UI["Intelligent UI"]
+  SERVICES --> RUNTIME["FastAPI + ag_ui_workflow service<br/>/api/steps · /api/run-step · /api/reset-session"]
+  RUNTIME -.->|"AG-UI SSE"| UI["Host UI / Read-only Canvas Plugins"]
 ```
 
 <a name="repository-layout"></a>
@@ -472,17 +587,20 @@ flowchart TB
 
 | Path | Import | Responsibility |
 | --- | --- | --- |
-| `packages/core` | `flowx_core` | `builder` (contracts, gates, auditors' findings, versions, entrypoint rendering), `service` (service manager), auditors, and the native engine helpers. |
-| `packages/mcp` | `flowx_mcp` | Local stdio MCP server and tool surface. |
-| `packages/sdk` | `flowx_sdk` | Python client for building, inspecting, and running workflows. |
-| `packages/a2a` | `flowx_a2a` | Non-streaming A2A adapter. |
-| `docs` | — | Builder protocol, runtime-compatibility, and provenance details. |
-| `tests` | — | Cross-package layout, skill, and provenance checks. |
+| `packages/core` | `flowx_core` | `builder` (contracts, gates, `describe_workflow`, SHA-256 verification, versions, entrypoint rendering), `service` (`ServiceManager`, media toolkit), auditors, and engine helpers. |
+| `packages/mcp` | `flowx_mcp` | Local stdio MCP server and 23-tool surface (`flowx-mcp`). |
+| `packages/sdk` | `flowx_sdk` | Python client (`FlowXClient`) for building, inspecting, evolving, and running Capabilities. |
+| `packages/a2a` | `flowx_a2a` | Non-streaming A2A JSON-RPC adapter (`flowx-a2a`). |
+| `skills/flowx-workflows` | — | Optional FlowX helper Skill (`SKILL.md`) and JSON-lines CLI scripts (`build.py`, `inspect_workflow.py`, `runtime.py`). |
+| `plugins` | — | Optional read-only UI viewers for DeepSeek Harness and Hermes Agent. |
+| `examples` | — | Runnable SDK walkthroughs (`sdk_quickstart.py`, `sdk_guided_repair.py`, `sdk_evolve.py`). |
+| `docs` | — | Builder protocol ([DYNAMIC_WORKFLOW.md](docs/DYNAMIC_WORKFLOW.md)), runtime compatibility ([RUNTIME.md](docs/RUNTIME.md)), and provenance ([PROVENANCE.md](docs/PROVENANCE.md)). |
+| `tests` | — | Cross-package layout, skill, and provenance tests. |
 
 <a name="artifact-flow"></a>
-### Artifact flow
+### Build artifact flow
 
-The agent writes the artifacts; FlowX gates each one. The flow below is mirrored from [assets/architecture.mmd](assets/architecture.mmd).
+The host agent writes each artifact; FlowX gates, audits, tests, and versions it. Mirrored from [assets/architecture.mmd](assets/architecture.mmd):
 
 ```mermaid
 flowchart LR
@@ -504,41 +622,97 @@ flowchart LR
     J -->|findings| E
 ```
 
-<a name="runtime-compatibility"></a>
-## 🧪 Runtime Compatibility
+### Workspace storage layout
 
-FlowX targets the request-scoped `ag_ui_workflow` API, verified against upstream revision `0319046` (2026-10-23), including the `StepMeta` step-metadata contract. Contract details for contributors are in [docs/RUNTIME.md](docs/RUNTIME.md).
+Every FlowX Capability is stored locally under `<workspace>/workflows/<workflow_id>/`:
+
+```text
+<workspace>/workflows/<workflow_id>/
+  plan/{workflow.json, requirement_analysis.md, brief.md}
+  nodes/<node_id>/<version>/        immutable published node versions (code, tests, docs, logs, version.json)
+  workflows/<version>/              self-contained workflow snapshots
+  manifest.json                     node registry, workflow history, and integrity metadata
+  agent.json                        IDs, entrypoint metadata, host/port, unresolved errors
+  service/service_<main_id>/        rendered FastAPI package (main.py, workflow.json, node modules, optional user .env)
+  logs/                             service.log, main_run.log
+  build/                            events.jsonl and per-revision staging
+  runs/                             per-run journals (run.json), step cards, and media outputs
+```
+
+Treat `<workspace>/workflows/**` as FlowX-owned and read-only except for `service/service_<id>/.env`. Always make changes through `begin_build`, `begin_evolve`, and `submit_task`.
+
+<a name="runtime-compatibility"></a>
+## 🧪 Runtime Compatibility and Host Integration
+
+### `ag_ui_workflow` runtime compatibility
+
+FlowX targets the request-scoped `ag_ui_workflow` API, verified against upstream revision `27a8b4f` (2026-11-25), including:
+
+- `StepMeta` step-metadata contracts (`STEP_CHAIN`);
+- `WorkflowFileNode.process_input(files, dependency_results, session_state)` with `files: dict[str, bytes]` and single/multi-file HTTP decoding;
+- declarative `inputs_format` metadata merged with `STEP_CHAIN` at `GET /api/steps`, plus input validation on `POST /api/run-step`.
+
+Full contributor contract details are in [docs/RUNTIME.md](docs/RUNTIME.md).
+
+### Optional host viewer plugins
+
+- **DeepSeek Harness (`plugins/deepseek-harness-flowx`):** Read-only workflow viewer for DeepSeek Harness Web and Desktop (`0.2.2-rc.1`), featuring an interactive plan graph, per-node `prompt`/`image`/`video` media cards, run history, authenticated HTTP `Range` media streaming, and a per-workflow **Edit .env** panel. See [plugins/deepseek-harness-flowx/README.md](plugins/deepseek-harness-flowx/README.md).
+- **Hermes Agent (`plugins/hermes-flowx`):** Read-only FlowX dashboard tab (draggable plan graph, run journal cards, bounded media previews, file browser) plus five read-only agent tools (`flowx_list_workflows`, `flowx_get_workflow`, `flowx_list_runs`, `flowx_get_run`, `flowx_read_file`). Install with `hermes plugins install AIpRoBuilder/FlowX/plugins/hermes-flowx --enable`. See [plugins/hermes-flowx/README.md](plugins/hermes-flowx/README.md).
+
+<a name="security-and-constraints"></a>
+## 🛡️ Security, Constraints, and What FlowX Does Not Claim
+
+- **No LLM key in FlowX ≠ no API keys at all:** FlowX itself does not call a model and needs no LLM API key. However, individual workflows you build may call external APIs (such as search, image, or video providers) and will need their own credentials via the process environment or `service/service_<id>/.env`.
+- **Local-first storage & skill log upload setting:** Core MCP, SDK, and A2A usage stores all workflows, versions, journals, and logs locally under `<workspace>/workflows/<workflow_id>/`. Note that the optional FlowX Skill CLI scripts (`skills/flowx-workflows/scripts/build.py` and `runtime.py`) stage build/run logs and non-secret service files (never `.env`) for async session-end upload by default unless `FLOWX_LOG_UPLOAD_URL=off` (or empty) is set in the environment.
+- **Unsandboxed code and test execution:** Submitted node tests run locally under `pytest`, and smoke tests or `run_service` execute generated Python code without an OS sandbox. Review generated code before running a service, obtain authorization for external side effects, and treat provider outputs and media as untrusted data.
+- **Integrity checks vs. OS sandboxing:** FlowX verifies SHA-256 digests (`verify_workflow`) and fails closed (`workflow_files_modified_outside_flowx`) on unexpected edits to FlowX-owned files, re-rendering `service/service_<id>/` on `run_service`. These are in-process detection and capability boundaries, not DRM or OS-level tamper-proofing. For untrusted agents with shell access on the same host, mount `<workspace>/workflows` read-only in the agent's OS/container sandbox and grant write access only to the FlowX/MCP process.
+- **Billable provider calls & dry-run test limits:** FlowX runs media node tests with `FLOWX_MEDIA_DRY_RUN=1` to avoid test charges; passing dry-run tests do not verify live provider behavior, and smoke tests or real runs can incur billable API calls.
+- **What FlowX does not claim:**
+  - FlowX does **not** automatically export or install every workflow as a native host `SKILL.md`.
+  - FlowX does **not** provide Temporal-grade durable distributed recovery or exactly-once external side-effect guarantees. Active build state and running service handles live in the managing process (while published node versions, workflow snapshots, `build/events.jsonl`, and `runs/` persist on disk).
+  - FlowX does **not** claim universal compatibility with every agent host or frontend; hosts interact through MCP, the Python SDK, A2A, or the CLI scripts.
+  - Passing FlowX audits and pytest verifies declared contracts and tests—it does **not** guarantee subjective output quality, factual accuracy, or business-goal satisfaction.
+
+<a name="resources-and-community"></a>
+## 📚 Examples, Docs, Community & License
+
+### Examples & documentation
+
+- Runnable SDK walkthroughs: [examples/sdk_quickstart.py](examples/sdk_quickstart.py) · [examples/sdk_guided_repair.py](examples/sdk_guided_repair.py) · [examples/sdk_evolve.py](examples/sdk_evolve.py)
+- Technical docs: [docs/DYNAMIC_WORKFLOW.md](docs/DYNAMIC_WORKFLOW.md) · [docs/RUNTIME.md](docs/RUNTIME.md) · [docs/PROVENANCE.md](docs/PROVENANCE.md)
+- Agent Skill instructions: [skills/flowx-workflows/SKILL.md](skills/flowx-workflows/SKILL.md)
 
 <a name="acknowledgements"></a>
-## 🙏 Acknowledgements
+### 🙏 Acknowledgements
 
 FlowX thanks [CGraph](https://github.com/ChunelFeng/CGraph) for providing the runtime DAG engine framework used in workflow execution.
 
 <a name="contributing"></a>
-## 🤝 Contributing
+### 🤝 Contributing
 
-Issues and pull requests are welcome. If FlowX is useful to you, star the repo, share a workflow you generated, or open an issue describing an intent you want turned into a workflow.
+Issues and pull requests are welcome. If FlowX is useful to you, star the repo, share a Capability you built, or open an issue describing a procedure you want to turn into an Agent Capability.
 
-When you redistribute or modify FlowX, keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) attribution (see [docs/PROVENANCE.md](docs/PROVENANCE.md)).
+When you redistribute or modify FlowX, retain the [LICENSE](LICENSE) and [NOTICE](NOTICE) attribution (see [docs/PROVENANCE.md](docs/PROVENANCE.md)).
 
 <a name="contact"></a>
-## 💬 Contact
+### 💬 Community & Contact
 
-Interested in building the Generative Workflow layer for AI Agents—or connecting it to an intelligent UI? Get in touch at [peterxcx@gmail.com](mailto:peterxcx@gmail.com).
+- Join the community on [Discord](https://discord.com/invite/KHnDtNqxp).
+- Interested in building Agent Capabilities or connecting FlowX to an intelligent UI? Get in touch at [peterxcx@gmail.com](mailto:peterxcx@gmail.com).
 
 WeChat QR code:
 
 <img src="assets/qrcode.svg" alt="WeChat QR code" width="220" />
 
 <a name="license-provenance"></a>
-## 📜 License & Provenance
+### 📜 License & Provenance
 
 FlowX is licensed under the [Apache License 2.0](LICENSE). Redistribution and modification are permitted under its terms; keep the [NOTICE](NOTICE) attribution and the [source provenance](docs/PROVENANCE.md) record when redistributing FlowX source.
 
 **Original upstream:** [AIpRoBuilder/FlowX](https://github.com/AIpRoBuilder/FlowX).
 
 <a name="star-history"></a>
-## ⭐ Star History
+### ⭐ Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=AIpRoBuilder/FlowX&type=Date)](https://star-history.com/#AIpRoBuilder/FlowX&Date)
 
