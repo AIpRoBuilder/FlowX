@@ -16,6 +16,7 @@ import os
 import threading
 import uuid
 from dataclasses import asdict, dataclass
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Mapping, Optional
 
 from flowx_sdk import FlowXClient
@@ -23,6 +24,13 @@ from flowx_sdk import FlowXClient
 _JSONRPC_VERSION = "2.0"
 _A2A_PROTOCOL_VERSION = "0.3"
 _TERMINAL = {"completed", "failed", "canceled"}
+
+
+def _distribution_version() -> str:
+    try:
+        return version("flowx")
+    except PackageNotFoundError:
+        return "1.0.2"
 
 
 @dataclass
@@ -70,7 +78,7 @@ def agent_card(base_url: str) -> dict[str, Any]:
             "node), you write the artifacts, it audits, tests, versions and publishes them."
         ),
         "url": base_url.rstrip("/"),
-        "version": "0.2.0",
+        "version": _distribution_version(),
         "capabilities": {"streaming": False, "pushNotifications": False},
         "defaultInputModes": ["text/plain", "application/json"],
         "defaultOutputModes": ["application/json", "text/plain"],
@@ -104,7 +112,7 @@ def create_app(client: FlowXClient | None = None) -> Any:
 
     flowx = client or FlowXClient()
     tasks = _TaskStore()
-    app = FastAPI(title="FlowX A2A", version="0.2.0")
+    app = FastAPI(title="FlowX A2A", version=_distribution_version())
 
     @app.get("/.well-known/agent-card.json")
     async def get_agent_card(request: Request) -> dict[str, Any]:

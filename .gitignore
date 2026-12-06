@@ -8,3 +8,41 @@ __pycache__/
 *.flowx_workspaces
 examples/output/
 *build/
+
+# macOS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python environments and bytecode
+.venv/
+venv/
+*cpython*
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.pytest_cache/
+
+# Test and type-check artifacts
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+# Build and distribution artifacts
+build/
+dist/
+*.whl
+*.tar.gz
+
+# Runtime state and local configuration
+.flowx_workspaces/
+flowx_core_debug.log
+.env
+.env.*
+!.env.example
+examples/output/

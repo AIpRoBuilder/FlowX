@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flowx"
-version = "1.0.2"
+dynamic = ["version"]
 description = "Agent-driven workflow builder and service manager with MCP, SDK, and A2A interfaces"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 keywords = ["mcp", "mcp-server", "model-context-protocol", "ai-agents", "agent-workflow", "workflow-generation", "a2a", "fastapi"]
 dependencies = [
@@ -20,14 +20,28 @@ dependencies = [
     "uvicorn>=0.30",
 ]
 
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+[tool.setuptools.dynamic]
+version = { attr = "flowx_core.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["packages/core", "packages/mcp", "packages/sdk", "packages/a2a"]
+testpaths = ["tests", "packages/core/tests", "packages/mcp/tests", "packages/sdk/tests", "packages/a2a/tests"]
+addopts = "-ra --strict-config --strict-markers"
+filterwarnings = [
+    "error::DeprecationWarning",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [project.scripts]
 flowx-mcp = "flowx_mcp.server:main"
@@ -48,6 +62,3 @@ namespaces = true
 
 [tool.setuptools.package-data]
 "flowx_core" = ["**/*.json", "**/*.md", "**/*.tmpl"]
-
-[tool.pytest.ini_options]
-pythonpath = ["packages/core", "packages/mcp", "packages/sdk", "packages/a2a"]
