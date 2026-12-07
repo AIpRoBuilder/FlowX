@@ -1,0 +1,5 @@
+2026-12-06 23:31:59,179 INFO accepted sample.mp4 (6.3MB, MP4) -> runs/12b809b5-5b31-402c-9b9a-f78926c74cf7/media/VideoInput/source.mp4
+2026-12-06 23:40:51,714 INFO accepted Screen Recording 2026-12-06 at 22.52.26.mov (468.0MB, QuickTime) -> runs/12e28ff0-eeaa-41f1-83f5-04695b72ff71/media/VideoInput/source.mov
+2026-12-07 13:47:03,891 INFO accepted Screen Recording 2026-12-07 at 13.24.47.mov (696.3MB, QuickTime) -> runs/47a8f696-f984-4bc0-8d38-0504abc1c77f/media/VideoInput/source.mov
+2026-12-07 14:08:24,767 INFO accepted sample.mp4 (6.3MB, MP4) -> runs/fb7b1cc7-0b0d-4e03-b1af-3e1c06d5543e/media/VideoInput/source.mp4
+2026-12-07 14:10:24,614 INFO accepted Screen Recording 2026-12-07 at 13.24.47.mov (696.3MB, QuickTime) -> runs/2f0474c1-7f0d-4cd3-bdb1-2ca55bec9544/media/VideoInput/source.mov

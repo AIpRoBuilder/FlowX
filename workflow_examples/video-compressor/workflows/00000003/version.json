@@ -1,0 +1,94 @@
+{
+  "changed_nodes": [
+    "VideoInput",
+    "CompressionPlan",
+    "CompressVideo"
+  ],
+  "digests": {
+    "requirement": "e637efe8905ba6daa98f0b82e9c7793252cf4da80991c7f8a1cfc2ea074f4416",
+    "workflow": "597c96db9d86435a9727f5978eb7eeff65701ed911b7261c45e42c42649e0a13"
+  },
+  "input_fingerprint": "ce5fabfaef8e5f335a2f65f385326a2932b5ccb73158abd7b410e59501f9992a",
+  "nodes": {
+    "CompressVideo": {
+      "artifacts": {
+        "log": "workflows/00000003/logs/CompressVideo_test.log",
+        "source": "workflows/00000003/CompressVideo.py",
+        "test": "workflows/00000003/tests/test_CompressVideo.py"
+      },
+      "digests": {
+        "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+        "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+      },
+      "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+      "node_id": "4207191ab5be4052954041c97f7eebf6",
+      "node_name": "CompressVideo",
+      "version": 3
+    },
+    "CompressionPlan": {
+      "artifacts": {
+        "log": "workflows/00000003/logs/CompressionPlan_test.log",
+        "source": "workflows/00000003/CompressionPlan.py",
+        "test": "workflows/00000003/tests/test_CompressionPlan.py"
+      },
+      "digests": {
+        "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+        "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+      },
+      "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+      "node_id": "228848482fb24661b821381451665b30",
+      "node_name": "CompressionPlan",
+      "version": 3
+    },
+    "CompressionResult": {
+      "artifacts": {
+        "log": "workflows/00000003/logs/CompressionResult_test.log",
+        "source": "workflows/00000003/CompressionResult.py",
+        "test": "workflows/00000003/tests/test_CompressionResult.py"
+      },
+      "digests": {
+        "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+        "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
+      },
+      "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+      "node_id": "73e93f78c463465d9141ab9ba484cb76",
+      "node_name": "CompressionResult",
+      "version": 1
+    },
+    "CompressionSettings": {
+      "artifacts": {
+        "log": "workflows/00000003/logs/CompressionSettings_test.log",
+        "source": "workflows/00000003/CompressionSettings.py",
+        "test": "workflows/00000003/tests/test_CompressionSettings.py"
+      },
+      "digests": {
+        "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+        "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+      },
+      "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+      "node_id": "f949a4709f924d1488cac5ca7bdca264",
+      "node_name": "CompressionSettings",
+      "version": 1
+    },
+    "VideoInput": {
+      "artifacts": {
+        "log": "workflows/00000003/logs/VideoInput_test.log",
+        "source": "workflows/00000003/VideoInput.py",
+        "test": "workflows/00000003/tests/test_VideoInput.py"
+      },
+      "digests": {
+        "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+        "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+      },
+      "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+      "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+      "node_name": "VideoInput",
+      "version": 3
+    }
+  },
+  "plan_digest": "a2cabd8d3e58a059b00695f1b0a346b18236fe89cc19c3d7dcd807824dde05c5",
+  "requirement_md_path": "workflows/00000003/requirement_analysis.md",
+  "version": 3,
+  "workflow_id": "video-compressor",
+  "workflow_path": "workflows/00000003/workflow.json"
+}

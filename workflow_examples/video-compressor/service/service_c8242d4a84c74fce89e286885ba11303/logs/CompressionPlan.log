@@ -1,0 +1,5 @@
+2026-12-06 23:31:59,286 INFO planned maximum -> 1280x720 @ 10.000fps, crf=32, codec=hevc, audio=64k
+2026-12-06 23:40:51,840 INFO planned maximum -> 1440x940 @ 10.000fps, crf=32, codec=hevc, audio=None
+2026-12-07 13:47:04,021 INFO planned maximum -> 1440x894 @ 10.000fps, crf=32, codec=hevc, audio=None
+2026-12-07 14:08:24,882 INFO planned maximum -> 1280x720 @ 10.000fps, crf=32, codec=hevc, audio=64k
+2026-12-07 14:10:24,749 INFO planned maximum -> 1440x894 @ 10.000fps, crf=32, codec=hevc, audio=None

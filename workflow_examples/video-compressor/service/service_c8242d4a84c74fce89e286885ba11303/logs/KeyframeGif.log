@@ -1,0 +1,4 @@
+2026-12-07 14:08:31,984 INFO gif attempt width=960 colors=256 frames=12 bytes=1149584
+2026-12-07 14:08:31,989 INFO saved gif runs/fb7b1cc7-0b0d-4e03-b1af-3e1c06d5543e/media/KeyframeGif/keyframes.gif (1149584 bytes, 960x540, 12 frames)
+2026-12-07 14:20:24,509 INFO gif attempt width=960 colors=256 frames=12 bytes=1451761
+2026-12-07 14:20:24,514 INFO saved gif runs/2f0474c1-7f0d-4cd3-bdb1-2ca55bec9544/media/KeyframeGif/keyframes.gif (1451761 bytes, 960x596, 12 frames)

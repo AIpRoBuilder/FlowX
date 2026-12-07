@@ -1,0 +1,95 @@
+{
+  "nodes": [
+    {
+      "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
+      "enable": true,
+      "ext_data": {
+        "desc": "单个视频文件（mp4/mov/m4v/mkv/webm/avi/mts/m2ts/3gp，≤2GB）",
+        "type": "user_file_input"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowFileNode",
+      "name": "VideoInput",
+      "type": "VideoInput"
+    },
+    {
+      "desc": "接收可空文本：maximum/balanced/quality 档位或 JSON 覆盖项；校验并规范化为 settings 字典，留空默认 balanced",
+      "enable": true,
+      "ext_data": {
+        "desc": "压缩档位文本（可留空）：maximum、balanced、quality，或 JSON 覆盖 width/fps/crf/codec/audio_bitrate/start_seconds/duration_seconds",
+        "type": "user_input"
+      },
+      "inputs_format": {
+        "settings": "string"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "CompressionSettings",
+      "type": "CompressionSettings"
+    },
+    {
+      "depends": [
+        "VideoInput",
+        "CompressionSettings"
+      ],
+      "desc": "用 ffprobe 探测显示宽高、rotation、帧率、时长、音视频编码和音轨；合并 settings，计算目标宽高、fps、CRF、音频码率和 trim 计划，输出 plan 与 before 元数据",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "CompressionPlan",
+      "type": "CompressionPlan"
+    },
+    {
+      "depends": [
+        "VideoInput",
+        "CompressionPlan"
+      ],
+      "desc": "按 plan 执行 FFmpeg 压缩为 MP4（HEVC/hvc1 或 H.264、AAC、yuv420p、BT.709、faststart）；检查输出，若未变小则提高 CRF 重试一次，并用 ffprobe 验证可解码，返回视频资产与前后统计",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "CompressVideo",
+      "type": "CompressVideo"
+    },
+    {
+      "depends": [
+        "CompressVideo",
+        "CompressionPlan",
+        "KeyframeGif"
+      ],
+      "desc": "汇总压缩前后字节数、压缩率、分辨率、帧率、时长、编码、CRF、音频参数、是否重试，以及 GIF 路径/大小/宽高/帧数；输出最终 video card、GIF 信息与中文报告",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "CompressionResult",
+      "type": "CompressionResult"
+    },
+    {
+      "depends": [
+        "CompressVideo"
+      ],
+      "desc": "从源视频提取关键帧，均匀取样 12-16 帧并叠加时间戳，合成循环 GIF；严格 <15MB，超限自动降宽/降色/降帧重试；输出 gif_path、字节数、宽高、帧数、时长",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "KeyframeGif",
+      "type": "KeyframeGif"
+    }
+  ]
+}

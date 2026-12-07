@@ -1,0 +1,26 @@
+{
+  "errors": {},
+  "fastapi_host": "127.0.0.1",
+  "fastapi_port": 8788,
+  "main_entrypoint_id": "c8242d4a84c74fce89e286885ba11303",
+  "main_entrypoint_path": "/Users/xiechuxi/Documents/deepseek-harness/default-workspace/flowx-workspaces/workflows/video-compressor/service/service_c8242d4a84c74fce89e286885ba11303/main.py",
+  "main_entrypoint_version": 5,
+  "main_workflow_version": 4,
+  "plan_digests": {
+    "brief": "0fd8e50a7cc22d1b6ca18c3d3937973caa5af81d66aae80f08dc75a5796c7c25",
+    "graph": "0eee292bb1098228440c33d2cf7c2c44e2578c1acb53803ec3af38faae99f317",
+    "requirement": "4c852716372e94a7d3518b30d67447b8f0d335ca645c7c1b286ff22dd89f8d66"
+  },
+  "service_digests": {
+    "CompressVideo.py": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+    "CompressionPlan.py": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+    "CompressionResult.py": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
+    "CompressionSettings.py": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+    "KeyframeGif.py": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
+    "VideoInput.py": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+    "__init__.py": "e1225c8eeef92dc1b1e3448853e0083ae561a49cac69c91e446b78b354fe0e2b",
+    "main.py": "c58bc36d8086d2bf9350aec5784f862553e03382a7057ccc02632ba2d789398f",
+    "workflow.json": "0eee292bb1098228440c33d2cf7c2c44e2578c1acb53803ec3af38faae99f317"
+  },
+  "workflow_id": "video-compressor"
+}

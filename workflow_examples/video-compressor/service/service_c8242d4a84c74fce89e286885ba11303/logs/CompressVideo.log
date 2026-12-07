@@ -1,0 +1,10 @@
+2026-12-06 23:31:59,288 INFO encoding attempt 1 crf=32 width=1280 height=720 fps=10.0
+2026-12-06 23:32:02,153 INFO encoded 761329 bytes, ratio 0.114, retried=False, smaller=True
+2026-12-06 23:40:51,842 INFO encoding attempt 1 crf=32 width=1440 height=940 fps=10.0
+2026-12-06 23:46:52,779 INFO encoded 7140638 bytes, ratio 0.015, retried=False, smaller=True
+2026-12-07 13:47:04,034 INFO encoding attempt 1 crf=32 width=1440 height=894 fps=10.0
+2026-12-07 13:56:01,875 INFO encoded 12764627 bytes, ratio 0.017, retried=False, smaller=True
+2026-12-07 14:08:24,884 INFO encoding attempt 1 crf=32 width=1280 height=720 fps=10.0
+2026-12-07 14:08:28,246 INFO encoded 761329 bytes, ratio 0.114, retried=False, smaller=True
+2026-12-07 14:10:24,752 INFO encoding attempt 1 crf=32 width=1440 height=894 fps=10.0
+2026-12-07 14:19:47,400 INFO encoded 12764627 bytes, ratio 0.017, retried=False, smaller=True

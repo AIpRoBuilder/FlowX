@@ -1,0 +1,8 @@
+2026-12-06 23:29:26,227 INFO resolved settings: {"mode": "balanced", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-06 23:30:15,386 INFO resolved settings: {"mode": "balanced", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-06 23:31:58,576 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-06 23:34:24,168 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-06 23:40:49,311 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-07 13:47:00,895 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-07 14:08:24,022 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}
+2026-12-07 14:10:21,955 INFO resolved settings: {"mode": "maximum", "width": null, "fps": null, "crf": null, "codec": null, "audio_bitrate": null, "start_seconds": null, "duration_seconds": null}

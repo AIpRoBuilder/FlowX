@@ -1,0 +1,962 @@
+{
+  "nodes": {
+    "CompressVideo": {
+      "node_id": "4207191ab5be4052954041c97f7eebf6",
+      "version": 3,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/4207191ab5be4052954041c97f7eebf6/00000001/logs/CompressVideo_test.log",
+            "source": "nodes/4207191ab5be4052954041c97f7eebf6/00000001/CompressVideo.py",
+            "test": "nodes/4207191ab5be4052954041c97f7eebf6/00000001/tests/test_CompressVideo.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+              "VideoInput": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
+          },
+          "input_fingerprint": "7cef0cc575c3551d53a9186f12d2def75f224d38de637c69dc516f96239caee8",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "scheme": "flowx-agent-1",
+          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionPlan"
+            ],
+            "desc": "按 plan 执行 FFmpeg 压缩为 MP4（HEVC/hvc1 或 H.264、AAC、yuv420p、BT.709、faststart）；检查输出，若未变小则提高 CRF 重试一次，并用 ffprobe 验证可解码，返回视频资产与前后统计",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressVideo",
+            "type": "CompressVideo"
+          },
+          "version": 1
+        },
+        {
+          "artifacts": {
+            "log": "nodes/4207191ab5be4052954041c97f7eebf6/00000002/logs/CompressVideo_test.log",
+            "source": "nodes/4207191ab5be4052954041c97f7eebf6/00000002/CompressVideo.py",
+            "test": "nodes/4207191ab5be4052954041c97f7eebf6/00000002/tests/test_CompressVideo.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+              "VideoInput": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
+          },
+          "input_fingerprint": "b9a242d12111eb185107d727b9d7f42d8c8a7276a9adbfd5546a7e44dfc0754c",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "revalidated_from": 1,
+          "scheme": "flowx-agent-1",
+          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionPlan"
+            ],
+            "desc": "按 plan 执行 FFmpeg 压缩为 MP4（HEVC/hvc1 或 H.264、AAC、yuv420p、BT.709、faststart）；检查输出，若未变小则提高 CRF 重试一次，并用 ffprobe 验证可解码，返回视频资产与前后统计",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressVideo",
+            "type": "CompressVideo"
+          },
+          "version": 2
+        },
+        {
+          "artifacts": {
+            "log": "nodes/4207191ab5be4052954041c97f7eebf6/00000003/logs/CompressVideo_test.log",
+            "source": "nodes/4207191ab5be4052954041c97f7eebf6/00000003/CompressVideo.py",
+            "test": "nodes/4207191ab5be4052954041c97f7eebf6/00000003/tests/test_CompressVideo.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+              "VideoInput": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
+          },
+          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "revalidated_from": 2,
+          "scheme": "flowx-agent-1",
+          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionPlan"
+            ],
+            "desc": "按 plan 执行 FFmpeg 压缩为 MP4（HEVC/hvc1 或 H.264、AAC、yuv420p、BT.709、faststart）；检查输出，若未变小则提高 CRF 重试一次，并用 ffprobe 验证可解码，返回视频资产与前后统计",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressVideo",
+            "type": "CompressVideo"
+          },
+          "version": 3
+        }
+      ]
+    },
+    "CompressionPlan": {
+      "node_id": "228848482fb24661b821381451665b30",
+      "version": 3,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/228848482fb24661b821381451665b30/00000001/logs/CompressionPlan_test.log",
+            "source": "nodes/228848482fb24661b821381451665b30/00000001/CompressionPlan.py",
+            "test": "nodes/228848482fb24661b821381451665b30/00000001/tests/test_CompressionPlan.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+              "VideoInput": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
+          },
+          "input_fingerprint": "362117b8c82591e44bcf70d9b77f7d3d082c01ceac04dce3b175c28c3b43b89f",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "scheme": "flowx-agent-1",
+          "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionSettings"
+            ],
+            "desc": "用 ffprobe 探测显示宽高、rotation、帧率、时长、音视频编码和音轨；合并 settings，计算目标宽高、fps、CRF、音频码率和 trim 计划，输出 plan 与 before 元数据",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionPlan",
+            "type": "CompressionPlan"
+          },
+          "version": 1
+        },
+        {
+          "artifacts": {
+            "log": "nodes/228848482fb24661b821381451665b30/00000002/logs/CompressionPlan_test.log",
+            "source": "nodes/228848482fb24661b821381451665b30/00000002/CompressionPlan.py",
+            "test": "nodes/228848482fb24661b821381451665b30/00000002/tests/test_CompressionPlan.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+              "VideoInput": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
+          },
+          "input_fingerprint": "c6cf4ef5a04523787de1b6a7ad7a5f0e33d1ab876e23d62ff8e2a576b548eb9e",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "revalidated_from": 1,
+          "scheme": "flowx-agent-1",
+          "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionSettings"
+            ],
+            "desc": "用 ffprobe 探测显示宽高、rotation、帧率、时长、音视频编码和音轨；合并 settings，计算目标宽高、fps、CRF、音频码率和 trim 计划，输出 plan 与 before 元数据",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionPlan",
+            "type": "CompressionPlan"
+          },
+          "version": 2
+        },
+        {
+          "artifacts": {
+            "log": "nodes/228848482fb24661b821381451665b30/00000003/logs/CompressionPlan_test.log",
+            "source": "nodes/228848482fb24661b821381451665b30/00000003/CompressionPlan.py",
+            "test": "nodes/228848482fb24661b821381451665b30/00000003/tests/test_CompressionPlan.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+              "VideoInput": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
+          },
+          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "revalidated_from": 2,
+          "scheme": "flowx-agent-1",
+          "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+          "spec": {
+            "depends": [
+              "VideoInput",
+              "CompressionSettings"
+            ],
+            "desc": "用 ffprobe 探测显示宽高、rotation、帧率、时长、音视频编码和音轨；合并 settings，计算目标宽高、fps、CRF、音频码率和 trim 计划，输出 plan 与 before 元数据",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionPlan",
+            "type": "CompressionPlan"
+          },
+          "version": 3
+        }
+      ]
+    },
+    "CompressionResult": {
+      "node_id": "73e93f78c463465d9141ab9ba484cb76",
+      "version": 2,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/73e93f78c463465d9141ab9ba484cb76/00000001/logs/CompressionResult_test.log",
+            "source": "nodes/73e93f78c463465d9141ab9ba484cb76/00000001/CompressionResult.py",
+            "test": "nodes/73e93f78c463465d9141ab9ba484cb76/00000001/tests/test_CompressionResult.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+            "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+              "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "146d9fc64c817053137c817afbd53676b4de29a9dde115cedd8bb2a1964cb896"
+          },
+          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "scheme": "flowx-agent-1",
+          "source_digest": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+          "spec": {
+            "depends": [
+              "CompressVideo",
+              "CompressionPlan"
+            ],
+            "desc": "汇总压缩前后字节数、压缩率、分辨率、帧率、时长、编码、CRF、音频参数和是否重试，输出最终 video card、绝对路径与中文报告",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionResult",
+            "type": "CompressionResult"
+          },
+          "version": 1
+        },
+        {
+          "artifacts": {
+            "log": "nodes/73e93f78c463465d9141ab9ba484cb76/00000002/logs/CompressionResult_test.log",
+            "source": "nodes/73e93f78c463465d9141ab9ba484cb76/00000002/CompressionResult.py",
+            "test": "nodes/73e93f78c463465d9141ab9ba484cb76/00000002/tests/test_CompressionResult.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
+            "test": "9a0a8e5911a064f7fb9b523ec2f406066f302df214d3c1a17a9317a635cc5f98"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+              "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+              "KeyframeGif": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "c58a7c91c3605b206ec78ddbb140a0963860ea392a761ae713641791ca51a4cd"
+          },
+          "input_fingerprint": "68ce3c671185d75b1e02cb37efd109000ba9bf3eb63a7955252028cc33237522",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "scheme": "flowx-agent-1",
+          "source_digest": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
+          "spec": {
+            "depends": [
+              "CompressVideo",
+              "CompressionPlan",
+              "KeyframeGif"
+            ],
+            "desc": "汇总压缩前后字节数、压缩率、分辨率、帧率、时长、编码、CRF、音频参数、是否重试，以及 GIF 路径/大小/宽高/帧数；输出最终 video card、GIF 信息与中文报告",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionResult",
+            "type": "CompressionResult"
+          },
+          "version": 2
+        }
+      ]
+    },
+    "CompressionSettings": {
+      "node_id": "f949a4709f924d1488cac5ca7bdca264",
+      "version": 1,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/f949a4709f924d1488cac5ca7bdca264/00000001/logs/CompressionSettings_test.log",
+            "source": "nodes/f949a4709f924d1488cac5ca7bdca264/00000001/CompressionSettings.py",
+            "test": "nodes/f949a4709f924d1488cac5ca7bdca264/00000001/tests/test_CompressionSettings.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+            "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+          },
+          "fingerprint_inputs": {
+            "parents": {},
+            "scheme": "flowx-agent-1",
+            "spec": "7cdf8652a76f5b7e2b7e8c21484c2263c99ae6d17ff21cac6c7639c5e6f1d61e"
+          },
+          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "node_id": "f949a4709f924d1488cac5ca7bdca264",
+          "node_name": "CompressionSettings",
+          "scheme": "flowx-agent-1",
+          "source_digest": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+          "spec": {
+            "desc": "接收可空文本：maximum/balanced/quality 档位或 JSON 覆盖项；校验并规范化为 settings 字典，留空默认 balanced",
+            "enable": true,
+            "ext_data": {
+              "desc": "压缩档位文本（可留空）：maximum、balanced、quality，或 JSON 覆盖 width/fps/crf/codec/audio_bitrate/start_seconds/duration_seconds",
+              "type": "user_input"
+            },
+            "inputs_format": {
+              "settings": "string"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "CompressionSettings",
+            "type": "CompressionSettings"
+          },
+          "version": 1
+        }
+      ]
+    },
+    "KeyframeGif": {
+      "node_id": "f75f68b24faa494da58370ca6e56b4bd",
+      "version": 1,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/f75f68b24faa494da58370ca6e56b4bd/00000001/logs/KeyframeGif_test.log",
+            "source": "nodes/f75f68b24faa494da58370ca6e56b4bd/00000001/KeyframeGif.py",
+            "test": "nodes/f75f68b24faa494da58370ca6e56b4bd/00000001/tests/test_KeyframeGif.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
+            "test": "f67d7a04c43b716e1918e456c8762ad92603e0c8b6f03f52226559afcad8676c"
+          },
+          "fingerprint_inputs": {
+            "parents": {
+              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123"
+            },
+            "scheme": "flowx-agent-1",
+            "spec": "703402c4bfbacca138d44be146354d59c3a4ae9f608557e1d876f96e4d017023"
+          },
+          "input_fingerprint": "a4efc6402a7f1a5b4eb611c598531c05dfdbf443b5ac5ffaf43ba63c5f57901c",
+          "node_id": "f75f68b24faa494da58370ca6e56b4bd",
+          "node_name": "KeyframeGif",
+          "scheme": "flowx-agent-1",
+          "source_digest": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
+          "spec": {
+            "depends": [
+              "CompressVideo"
+            ],
+            "desc": "从源视频提取关键帧，均匀取样 12-16 帧并叠加时间戳，合成循环 GIF；严格 <15MB，超限自动降宽/降色/降帧重试；输出 gif_path、字节数、宽高、帧数、时长",
+            "enable": true,
+            "ext_data": {
+              "desc": "no need for ext data",
+              "type": "none"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowStepNode",
+            "name": "KeyframeGif",
+            "type": "KeyframeGif"
+          },
+          "version": 1
+        }
+      ]
+    },
+    "VideoInput": {
+      "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+      "version": 3,
+      "versions": [
+        {
+          "artifacts": {
+            "log": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000001/logs/VideoInput_test.log",
+            "source": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000001/VideoInput.py",
+            "test": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000001/tests/test_VideoInput.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
+            "test": "25342ae8afddc9b3b8eff03cdb0dd6058b25769e22c895a4b7183c3d9b7363e6"
+          },
+          "fingerprint_inputs": {
+            "parents": {},
+            "scheme": "flowx-agent-1",
+            "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "scheme": "flowx-agent-1",
+          "source_digest": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
+          "spec": {
+            "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
+            "enable": true,
+            "ext_data": {
+              "desc": "单个视频文件（mp4/mov/m4v/mkv/webm/avi/mts/m2ts/3gp，≤2GB）",
+              "type": "user_file_input"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowFileNode",
+            "name": "VideoInput",
+            "type": "VideoInput"
+          },
+          "version": 1
+        },
+        {
+          "artifacts": {
+            "log": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000002/logs/VideoInput_test.log",
+            "source": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000002/VideoInput.py",
+            "test": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000002/tests/test_VideoInput.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
+            "test": "7696b85a5a0c193083161b1cdf0a89e30a388d78fa941df516c6a377ac41b245"
+          },
+          "fingerprint_inputs": {
+            "parents": {},
+            "scheme": "flowx-agent-1",
+            "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "scheme": "flowx-agent-1",
+          "source_digest": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
+          "spec": {
+            "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
+            "enable": true,
+            "ext_data": {
+              "desc": "单个视频文件（mp4/mov/m4v/mkv/webm/avi/mts/m2ts/3gp，≤2GB）",
+              "type": "user_file_input"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowFileNode",
+            "name": "VideoInput",
+            "type": "VideoInput"
+          },
+          "version": 2
+        },
+        {
+          "artifacts": {
+            "log": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000003/logs/VideoInput_test.log",
+            "source": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000003/VideoInput.py",
+            "test": "nodes/fdd79679f9bf48dcb73527e4281fe013/00000003/tests/test_VideoInput.py"
+          },
+          "contract_version": "2026.11.25.1",
+          "digests": {
+            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+          },
+          "fingerprint_inputs": {
+            "parents": {},
+            "scheme": "flowx-agent-1",
+            "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "scheme": "flowx-agent-1",
+          "source_digest": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+          "spec": {
+            "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
+            "enable": true,
+            "ext_data": {
+              "desc": "单个视频文件（mp4/mov/m4v/mkv/webm/avi/mts/m2ts/3gp，≤2GB）",
+              "type": "user_file_input"
+            },
+            "loop": 1,
+            "meta_node_kind": "WorkflowFileNode",
+            "name": "VideoInput",
+            "type": "VideoInput"
+          },
+          "version": 3
+        }
+      ]
+    }
+  },
+  "schema_version": 1,
+  "workflow_id": "video-compressor",
+  "workflow_version": 4,
+  "workflows": [
+    {
+      "changed_nodes": [
+        "VideoInput",
+        "CompressionSettings",
+        "CompressionPlan",
+        "CompressVideo",
+        "CompressionResult"
+      ],
+      "digests": {
+        "requirement": "e637efe8905ba6daa98f0b82e9c7793252cf4da80991c7f8a1cfc2ea074f4416",
+        "workflow": "597c96db9d86435a9727f5978eb7eeff65701ed911b7261c45e42c42649e0a13"
+      },
+      "input_fingerprint": "5140d2e44329caee06edac2731bb879c8ba602ff873e6248e52417859abf58ce",
+      "nodes": {
+        "CompressVideo": {
+          "artifacts": {
+            "log": "workflows/00000001/logs/CompressVideo_test.log",
+            "source": "workflows/00000001/CompressVideo.py",
+            "test": "workflows/00000001/tests/test_CompressVideo.py"
+          },
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "input_fingerprint": "7cef0cc575c3551d53a9186f12d2def75f224d38de637c69dc516f96239caee8",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "version": 1
+        },
+        "CompressionPlan": {
+          "artifacts": {
+            "log": "workflows/00000001/logs/CompressionPlan_test.log",
+            "source": "workflows/00000001/CompressionPlan.py",
+            "test": "workflows/00000001/tests/test_CompressionPlan.py"
+          },
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "input_fingerprint": "362117b8c82591e44bcf70d9b77f7d3d082c01ceac04dce3b175c28c3b43b89f",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "version": 1
+        },
+        "CompressionResult": {
+          "artifacts": {
+            "log": "workflows/00000001/logs/CompressionResult_test.log",
+            "source": "workflows/00000001/CompressionResult.py",
+            "test": "workflows/00000001/tests/test_CompressionResult.py"
+          },
+          "digests": {
+            "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+            "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
+          },
+          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "version": 1
+        },
+        "CompressionSettings": {
+          "artifacts": {
+            "log": "workflows/00000001/logs/CompressionSettings_test.log",
+            "source": "workflows/00000001/CompressionSettings.py",
+            "test": "workflows/00000001/tests/test_CompressionSettings.py"
+          },
+          "digests": {
+            "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+            "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+          },
+          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "node_id": "f949a4709f924d1488cac5ca7bdca264",
+          "node_name": "CompressionSettings",
+          "version": 1
+        },
+        "VideoInput": {
+          "artifacts": {
+            "log": "workflows/00000001/logs/VideoInput_test.log",
+            "source": "workflows/00000001/VideoInput.py",
+            "test": "workflows/00000001/tests/test_VideoInput.py"
+          },
+          "digests": {
+            "source": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
+            "test": "25342ae8afddc9b3b8eff03cdb0dd6058b25769e22c895a4b7183c3d9b7363e6"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "version": 1
+        }
+      },
+      "plan_digest": "a2cabd8d3e58a059b00695f1b0a346b18236fe89cc19c3d7dcd807824dde05c5",
+      "requirement_md_path": "workflows/00000001/requirement_analysis.md",
+      "version": 1,
+      "workflow_id": "video-compressor",
+      "workflow_path": "workflows/00000001/workflow.json"
+    },
+    {
+      "changed_nodes": [
+        "VideoInput",
+        "CompressionPlan",
+        "CompressVideo"
+      ],
+      "digests": {
+        "requirement": "e637efe8905ba6daa98f0b82e9c7793252cf4da80991c7f8a1cfc2ea074f4416",
+        "workflow": "597c96db9d86435a9727f5978eb7eeff65701ed911b7261c45e42c42649e0a13"
+      },
+      "input_fingerprint": "5df144670c00f4070b342b726e552bd7877209aa35ed8df64ef8a4cfc68a0dd2",
+      "nodes": {
+        "CompressVideo": {
+          "artifacts": {
+            "log": "workflows/00000002/logs/CompressVideo_test.log",
+            "source": "workflows/00000002/CompressVideo.py",
+            "test": "workflows/00000002/tests/test_CompressVideo.py"
+          },
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "input_fingerprint": "b9a242d12111eb185107d727b9d7f42d8c8a7276a9adbfd5546a7e44dfc0754c",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "version": 2
+        },
+        "CompressionPlan": {
+          "artifacts": {
+            "log": "workflows/00000002/logs/CompressionPlan_test.log",
+            "source": "workflows/00000002/CompressionPlan.py",
+            "test": "workflows/00000002/tests/test_CompressionPlan.py"
+          },
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "input_fingerprint": "c6cf4ef5a04523787de1b6a7ad7a5f0e33d1ab876e23d62ff8e2a576b548eb9e",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "version": 2
+        },
+        "CompressionResult": {
+          "artifacts": {
+            "log": "workflows/00000002/logs/CompressionResult_test.log",
+            "source": "workflows/00000002/CompressionResult.py",
+            "test": "workflows/00000002/tests/test_CompressionResult.py"
+          },
+          "digests": {
+            "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+            "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
+          },
+          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "version": 1
+        },
+        "CompressionSettings": {
+          "artifacts": {
+            "log": "workflows/00000002/logs/CompressionSettings_test.log",
+            "source": "workflows/00000002/CompressionSettings.py",
+            "test": "workflows/00000002/tests/test_CompressionSettings.py"
+          },
+          "digests": {
+            "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+            "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+          },
+          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "node_id": "f949a4709f924d1488cac5ca7bdca264",
+          "node_name": "CompressionSettings",
+          "version": 1
+        },
+        "VideoInput": {
+          "artifacts": {
+            "log": "workflows/00000002/logs/VideoInput_test.log",
+            "source": "workflows/00000002/VideoInput.py",
+            "test": "workflows/00000002/tests/test_VideoInput.py"
+          },
+          "digests": {
+            "source": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
+            "test": "7696b85a5a0c193083161b1cdf0a89e30a388d78fa941df516c6a377ac41b245"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "version": 2
+        }
+      },
+      "plan_digest": "a2cabd8d3e58a059b00695f1b0a346b18236fe89cc19c3d7dcd807824dde05c5",
+      "requirement_md_path": "workflows/00000002/requirement_analysis.md",
+      "version": 2,
+      "workflow_id": "video-compressor",
+      "workflow_path": "workflows/00000002/workflow.json"
+    },
+    {
+      "changed_nodes": [
+        "VideoInput",
+        "CompressionPlan",
+        "CompressVideo"
+      ],
+      "digests": {
+        "requirement": "e637efe8905ba6daa98f0b82e9c7793252cf4da80991c7f8a1cfc2ea074f4416",
+        "workflow": "597c96db9d86435a9727f5978eb7eeff65701ed911b7261c45e42c42649e0a13"
+      },
+      "input_fingerprint": "ce5fabfaef8e5f335a2f65f385326a2932b5ccb73158abd7b410e59501f9992a",
+      "nodes": {
+        "CompressVideo": {
+          "artifacts": {
+            "log": "workflows/00000003/logs/CompressVideo_test.log",
+            "source": "workflows/00000003/CompressVideo.py",
+            "test": "workflows/00000003/tests/test_CompressVideo.py"
+          },
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "version": 3
+        },
+        "CompressionPlan": {
+          "artifacts": {
+            "log": "workflows/00000003/logs/CompressionPlan_test.log",
+            "source": "workflows/00000003/CompressionPlan.py",
+            "test": "workflows/00000003/tests/test_CompressionPlan.py"
+          },
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "version": 3
+        },
+        "CompressionResult": {
+          "artifacts": {
+            "log": "workflows/00000003/logs/CompressionResult_test.log",
+            "source": "workflows/00000003/CompressionResult.py",
+            "test": "workflows/00000003/tests/test_CompressionResult.py"
+          },
+          "digests": {
+            "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
+            "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
+          },
+          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "version": 1
+        },
+        "CompressionSettings": {
+          "artifacts": {
+            "log": "workflows/00000003/logs/CompressionSettings_test.log",
+            "source": "workflows/00000003/CompressionSettings.py",
+            "test": "workflows/00000003/tests/test_CompressionSettings.py"
+          },
+          "digests": {
+            "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+            "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+          },
+          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "node_id": "f949a4709f924d1488cac5ca7bdca264",
+          "node_name": "CompressionSettings",
+          "version": 1
+        },
+        "VideoInput": {
+          "artifacts": {
+            "log": "workflows/00000003/logs/VideoInput_test.log",
+            "source": "workflows/00000003/VideoInput.py",
+            "test": "workflows/00000003/tests/test_VideoInput.py"
+          },
+          "digests": {
+            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "version": 3
+        }
+      },
+      "plan_digest": "a2cabd8d3e58a059b00695f1b0a346b18236fe89cc19c3d7dcd807824dde05c5",
+      "requirement_md_path": "workflows/00000003/requirement_analysis.md",
+      "version": 3,
+      "workflow_id": "video-compressor",
+      "workflow_path": "workflows/00000003/workflow.json"
+    },
+    {
+      "changed_nodes": [
+        "KeyframeGif",
+        "CompressionResult"
+      ],
+      "digests": {
+        "requirement": "4c852716372e94a7d3518b30d67447b8f0d335ca645c7c1b286ff22dd89f8d66",
+        "workflow": "0eee292bb1098228440c33d2cf7c2c44e2578c1acb53803ec3af38faae99f317"
+      },
+      "input_fingerprint": "957f9eff05a7f91e9cce14ae3d46a948f66bb89f4b466147d828042947521fd5",
+      "nodes": {
+        "CompressVideo": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/CompressVideo_test.log",
+            "source": "workflows/00000004/CompressVideo.py",
+            "test": "workflows/00000004/tests/test_CompressVideo.py"
+          },
+          "digests": {
+            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+          },
+          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "node_id": "4207191ab5be4052954041c97f7eebf6",
+          "node_name": "CompressVideo",
+          "version": 3
+        },
+        "CompressionPlan": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/CompressionPlan_test.log",
+            "source": "workflows/00000004/CompressionPlan.py",
+            "test": "workflows/00000004/tests/test_CompressionPlan.py"
+          },
+          "digests": {
+            "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
+            "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
+          },
+          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "node_id": "228848482fb24661b821381451665b30",
+          "node_name": "CompressionPlan",
+          "version": 3
+        },
+        "CompressionResult": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/CompressionResult_test.log",
+            "source": "workflows/00000004/CompressionResult.py",
+            "test": "workflows/00000004/tests/test_CompressionResult.py"
+          },
+          "digests": {
+            "source": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
+            "test": "9a0a8e5911a064f7fb9b523ec2f406066f302df214d3c1a17a9317a635cc5f98"
+          },
+          "input_fingerprint": "68ce3c671185d75b1e02cb37efd109000ba9bf3eb63a7955252028cc33237522",
+          "node_id": "73e93f78c463465d9141ab9ba484cb76",
+          "node_name": "CompressionResult",
+          "version": 2
+        },
+        "CompressionSettings": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/CompressionSettings_test.log",
+            "source": "workflows/00000004/CompressionSettings.py",
+            "test": "workflows/00000004/tests/test_CompressionSettings.py"
+          },
+          "digests": {
+            "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
+            "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
+          },
+          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "node_id": "f949a4709f924d1488cac5ca7bdca264",
+          "node_name": "CompressionSettings",
+          "version": 1
+        },
+        "KeyframeGif": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/KeyframeGif_test.log",
+            "source": "workflows/00000004/KeyframeGif.py",
+            "test": "workflows/00000004/tests/test_KeyframeGif.py"
+          },
+          "digests": {
+            "source": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
+            "test": "f67d7a04c43b716e1918e456c8762ad92603e0c8b6f03f52226559afcad8676c"
+          },
+          "input_fingerprint": "a4efc6402a7f1a5b4eb611c598531c05dfdbf443b5ac5ffaf43ba63c5f57901c",
+          "node_id": "f75f68b24faa494da58370ca6e56b4bd",
+          "node_name": "KeyframeGif",
+          "version": 1
+        },
+        "VideoInput": {
+          "artifacts": {
+            "log": "workflows/00000004/logs/VideoInput_test.log",
+            "source": "workflows/00000004/VideoInput.py",
+            "test": "workflows/00000004/tests/test_VideoInput.py"
+          },
+          "digests": {
+            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+          },
+          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "node_id": "fdd79679f9bf48dcb73527e4281fe013",
+          "node_name": "VideoInput",
+          "version": 3
+        }
+      },
+      "plan_digest": "44bc465e2304b0b0773b2d3a253fd12d4a35e25c9762bb077fd19bfecc1f2f85",
+      "requirement_md_path": "workflows/00000004/requirement_analysis.md",
+      "version": 4,
+      "workflow_id": "video-compressor",
+      "workflow_path": "workflows/00000004/workflow.json"
+    }
+  ]
+}
