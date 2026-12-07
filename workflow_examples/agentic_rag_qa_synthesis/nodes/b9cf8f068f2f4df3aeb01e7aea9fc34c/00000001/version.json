@@ -1,0 +1,39 @@
+{
+  "artifacts": {
+    "log": "nodes/b9cf8f068f2f4df3aeb01e7aea9fc34c/00000001/logs/WriteRAGEvalDataset_test.log",
+    "source": "nodes/b9cf8f068f2f4df3aeb01e7aea9fc34c/00000001/WriteRAGEvalDataset.py",
+    "test": "nodes/b9cf8f068f2f4df3aeb01e7aea9fc34c/00000001/tests/test_WriteRAGEvalDataset.py"
+  },
+  "contract_version": "2026.11.25.1",
+  "digests": {
+    "source": "ecdb5cb5f9c01b8f5aa5abf1ea2cd3136e053492ecfa0275dd8a0b05f8cd1b4d",
+    "test": "bca5028abff3702e79f1bfd57d766e0254e253defedbda1b3c4edc42777aebdc"
+  },
+  "fingerprint_inputs": {
+    "parents": {
+      "F1Scorer": "d6c3e3356c07b3b0804d5be80086998dd6a2c5df873f12f4405006c0952917d2"
+    },
+    "scheme": "flowx-agent-1",
+    "spec": "5375171376b017be80a1b153497d80ecaef1d698b102b7893d34d09d9427f304"
+  },
+  "input_fingerprint": "927fc08b93e8428e70b84ae18afdc74adfa0ad17c74be58978d97ab80edf8ec5",
+  "node_id": "b9cf8f068f2f4df3aeb01e7aea9fc34c",
+  "node_name": "WriteRAGEvalDataset",
+  "scheme": "flowx-agent-1",
+  "source_digest": "ecdb5cb5f9c01b8f5aa5abf1ea2cd3136e053492ecfa0275dd8a0b05f8cd1b4d",
+  "spec": {
+    "depends": [
+      "F1Scorer"
+    ],
+    "desc": "write the RAG evaluation dataset with QA, golden answers and evaluation signals, and report the output path and summary",
+    "enable": true,
+    "ext_data": {
+      "desc": "no need for ext data",
+      "type": "none"
+    },
+    "meta_node_kind": "WorkflowStepNode",
+    "name": "WriteRAGEvalDataset",
+    "type": "WriteRAGEvalDataset"
+  },
+  "version": 1
+}

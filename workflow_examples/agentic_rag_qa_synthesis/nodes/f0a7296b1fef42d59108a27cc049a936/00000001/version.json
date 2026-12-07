@@ -1,0 +1,38 @@
+{
+  "artifacts": {
+    "log": "nodes/f0a7296b1fef42d59108a27cc049a936/00000001/logs/ReadContents_test.log",
+    "source": "nodes/f0a7296b1fef42d59108a27cc049a936/00000001/ReadContents.py",
+    "test": "nodes/f0a7296b1fef42d59108a27cc049a936/00000001/tests/test_ReadContents.py"
+  },
+  "contract_version": "2026.11.25.1",
+  "digests": {
+    "source": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b",
+    "test": "0bb6e0fa4f446b8a6d4f33db499fa5bb6b7f90dff5f4715338bc04c26ca7d33c"
+  },
+  "fingerprint_inputs": {
+    "parents": {},
+    "scheme": "flowx-agent-1",
+    "spec": "f507a5530a7c617d28755ce76cbc0a0ca541b4c158a0c88edd6f9e18316a85f8"
+  },
+  "input_fingerprint": "7f09dd5198e7423de9317ce96b2a480d4ef351583919241e352e71f7fb88ebe0",
+  "node_id": "f0a7296b1fef42d59108a27cc049a936",
+  "node_name": "ReadContents",
+  "scheme": "flowx-agent-1",
+  "source_digest": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b",
+  "spec": {
+    "desc": "read the raw contents text, normalize it into paragraphs and sentences, and keep any explicit Q/A pairs",
+    "enable": true,
+    "ext_data": {
+      "desc": "the raw document text to synthesize QA from",
+      "type": "user_input"
+    },
+    "inputs_format": {
+      "contents": "string"
+    },
+    "loop": 1,
+    "meta_node_kind": "WorkflowStepNode",
+    "name": "ReadContents",
+    "type": "ReadContents"
+  },
+  "version": 1
+}

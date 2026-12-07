@@ -1,0 +1,39 @@
+{
+  "artifacts": {
+    "log": "nodes/4f3ed4de28ab4b73a8732a901be9c9bc/00000002/logs/AtomicQAGenerator_test.log",
+    "source": "nodes/4f3ed4de28ab4b73a8732a901be9c9bc/00000002/AtomicQAGenerator.py",
+    "test": "nodes/4f3ed4de28ab4b73a8732a901be9c9bc/00000002/tests/test_AtomicQAGenerator.py"
+  },
+  "contract_version": "2026.11.25.1",
+  "digests": {
+    "source": "b84bb71661d3627cdcb8ba6c8ef49e9d687f1f9b2bcc5f6004cba900fe4e1795",
+    "test": "dc1f49d647b8afc50bff1271a17ae17bd5265e3fd6241fe3a1ef96e28386b8d8"
+  },
+  "fingerprint_inputs": {
+    "parents": {
+      "ReadContents": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b"
+    },
+    "scheme": "flowx-agent-1",
+    "spec": "effcaa0b208282e547e5749df58e7b624babff13e59e654bf2471312f035d907"
+  },
+  "input_fingerprint": "15a63d00ba655689c9044df4e3fd010b003c5b1dff9b4939fdf60c30bac0be55",
+  "node_id": "4f3ed4de28ab4b73a8732a901be9c9bc",
+  "node_name": "AtomicQAGenerator",
+  "scheme": "flowx-agent-1",
+  "source_digest": "b84bb71661d3627cdcb8ba6c8ef49e9d687f1f9b2bcc5f6004cba900fe4e1795",
+  "spec": {
+    "depends": [
+      "ReadContents"
+    ],
+    "desc": "generate atomic question-answer items with answer, refined_answer and optional_answer grounded in the source text",
+    "enable": true,
+    "ext_data": {
+      "desc": "no need for ext data",
+      "type": "none"
+    },
+    "meta_node_kind": "WorkflowStepNode",
+    "name": "AtomicQAGenerator",
+    "type": "AtomicQAGenerator"
+  },
+  "version": 2
+}

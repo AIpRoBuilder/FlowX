@@ -1,0 +1,89 @@
+{
+  "nodes": [
+    {
+      "desc": "read the raw contents text, normalize it into paragraphs and sentences, and keep any explicit Q/A pairs",
+      "enable": true,
+      "ext_data": {
+        "desc": "the raw document text to synthesize QA from",
+        "type": "user_input"
+      },
+      "inputs_format": {
+        "contents": "string"
+      },
+      "loop": 1,
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "ReadContents",
+      "type": "ReadContents"
+    },
+    {
+      "depends": [
+        "ReadContents"
+      ],
+      "desc": "generate atomic question-answer items with answer, refined_answer and optional_answer grounded in the source text",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "AtomicQAGenerator",
+      "type": "AtomicQAGenerator"
+    },
+    {
+      "depends": [
+        "AtomicQAGenerator"
+      ],
+      "desc": "build the golden document answer and evidence spans for every atomic QA item",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "GoldenDocumentAnswerGenerator",
+      "type": "GoldenDocumentAnswerGenerator"
+    },
+    {
+      "depends": [
+        "GoldenDocumentAnswerGenerator"
+      ],
+      "desc": "compare the candidate answer with the golden document answer and record per-item judgments and reasons",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "AnswerEvaluator",
+      "type": "AnswerEvaluator"
+    },
+    {
+      "depends": [
+        "AnswerEvaluator"
+      ],
+      "desc": "compute normalized token-level precision, recall and F1 per item plus the aggregate macro F1",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "F1Scorer",
+      "type": "F1Scorer"
+    },
+    {
+      "depends": [
+        "F1Scorer"
+      ],
+      "desc": "write the RAG evaluation dataset with QA, golden answers and evaluation signals, and report the output path and summary",
+      "enable": true,
+      "ext_data": {
+        "desc": "no need for ext data",
+        "type": "none"
+      },
+      "meta_node_kind": "WorkflowStepNode",
+      "name": "WriteRAGEvalDataset",
+      "type": "WriteRAGEvalDataset"
+    }
+  ]
+}

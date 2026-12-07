@@ -1,0 +1,108 @@
+{
+  "changed_nodes": [
+    "AtomicQAGenerator",
+    "GoldenDocumentAnswerGenerator"
+  ],
+  "digests": {
+    "requirement": "d1d0fb13103f079e4b5731fc78c0f43edd36678b980c9910b822dd3137b7f154",
+    "workflow": "843c734b839040644e1b5d2263ba6b57385ce2529fc2a029e8bf27eb80fc689f"
+  },
+  "input_fingerprint": "31da2dc07d62b90c26ea6053a86e0d6b5097617597463cc1fa4845aba5e34691",
+  "nodes": {
+    "AnswerEvaluator": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/AnswerEvaluator_test.log",
+        "source": "workflows/00000002/AnswerEvaluator.py",
+        "test": "workflows/00000002/tests/test_AnswerEvaluator.py"
+      },
+      "digests": {
+        "source": "0e22e44486b380f3faf0bbcf25edcaea746c68b862c5d7a6d328e8085c24c539",
+        "test": "11fb6605f54c00bf25eee798e98986076b7b43f78c4f9447c9ddeb4cc5810b11"
+      },
+      "input_fingerprint": "0b0557feff105877f21b28ffbf6ed1365c316bee4dbe66447b8f4c20313ff96e",
+      "node_id": "cfc883c65a894eff8b61448fb4118145",
+      "node_name": "AnswerEvaluator",
+      "version": 1
+    },
+    "AtomicQAGenerator": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/AtomicQAGenerator_test.log",
+        "source": "workflows/00000002/AtomicQAGenerator.py",
+        "test": "workflows/00000002/tests/test_AtomicQAGenerator.py"
+      },
+      "digests": {
+        "source": "b84bb71661d3627cdcb8ba6c8ef49e9d687f1f9b2bcc5f6004cba900fe4e1795",
+        "test": "dc1f49d647b8afc50bff1271a17ae17bd5265e3fd6241fe3a1ef96e28386b8d8"
+      },
+      "input_fingerprint": "15a63d00ba655689c9044df4e3fd010b003c5b1dff9b4939fdf60c30bac0be55",
+      "node_id": "4f3ed4de28ab4b73a8732a901be9c9bc",
+      "node_name": "AtomicQAGenerator",
+      "version": 2
+    },
+    "F1Scorer": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/F1Scorer_test.log",
+        "source": "workflows/00000002/F1Scorer.py",
+        "test": "workflows/00000002/tests/test_F1Scorer.py"
+      },
+      "digests": {
+        "source": "d6c3e3356c07b3b0804d5be80086998dd6a2c5df873f12f4405006c0952917d2",
+        "test": "a8185c6fd12aff4dd2e2ebfaa98f50d853dc88a00fdfc727643de774c68a9408"
+      },
+      "input_fingerprint": "52f50642ffc90745d9473828ee4dd3f0a8e04820fc174fe81e99a3de18925ea0",
+      "node_id": "dbc2010b7f8c4a5d8a6e7ba9d2c0f6a3",
+      "node_name": "F1Scorer",
+      "version": 1
+    },
+    "GoldenDocumentAnswerGenerator": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/GoldenDocumentAnswerGenerator_test.log",
+        "source": "workflows/00000002/GoldenDocumentAnswerGenerator.py",
+        "test": "workflows/00000002/tests/test_GoldenDocumentAnswerGenerator.py"
+      },
+      "digests": {
+        "source": "3b40d48f8dfb635f90ea86efa808e4bc8f4fdc671a364f2422c50fa115f5a517",
+        "test": "a4c50fba1d5ade9023453b7b0ab9a30970241dd1e8a5aa07468637044e11fa11"
+      },
+      "input_fingerprint": "0a8f18fcece23db013f464f25ff868d71513e4b828dfa7b6dce00ae35396d84e",
+      "node_id": "b1fed086f51541bfa59ba5953e482651",
+      "node_name": "GoldenDocumentAnswerGenerator",
+      "version": 3
+    },
+    "ReadContents": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/ReadContents_test.log",
+        "source": "workflows/00000002/ReadContents.py",
+        "test": "workflows/00000002/tests/test_ReadContents.py"
+      },
+      "digests": {
+        "source": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b",
+        "test": "0bb6e0fa4f446b8a6d4f33db499fa5bb6b7f90dff5f4715338bc04c26ca7d33c"
+      },
+      "input_fingerprint": "7f09dd5198e7423de9317ce96b2a480d4ef351583919241e352e71f7fb88ebe0",
+      "node_id": "f0a7296b1fef42d59108a27cc049a936",
+      "node_name": "ReadContents",
+      "version": 1
+    },
+    "WriteRAGEvalDataset": {
+      "artifacts": {
+        "log": "workflows/00000002/logs/WriteRAGEvalDataset_test.log",
+        "source": "workflows/00000002/WriteRAGEvalDataset.py",
+        "test": "workflows/00000002/tests/test_WriteRAGEvalDataset.py"
+      },
+      "digests": {
+        "source": "ecdb5cb5f9c01b8f5aa5abf1ea2cd3136e053492ecfa0275dd8a0b05f8cd1b4d",
+        "test": "bca5028abff3702e79f1bfd57d766e0254e253defedbda1b3c4edc42777aebdc"
+      },
+      "input_fingerprint": "927fc08b93e8428e70b84ae18afdc74adfa0ad17c74be58978d97ab80edf8ec5",
+      "node_id": "b9cf8f068f2f4df3aeb01e7aea9fc34c",
+      "node_name": "WriteRAGEvalDataset",
+      "version": 1
+    }
+  },
+  "plan_digest": "7befc3b5a8a6925e233bb52941e100ba94fead99c00a0896d18db26006921e9e",
+  "requirement_md_path": "workflows/00000002/requirement_analysis.md",
+  "version": 2,
+  "workflow_id": "agentic_rag_qa_synthesis",
+  "workflow_path": "workflows/00000002/workflow.json"
+}

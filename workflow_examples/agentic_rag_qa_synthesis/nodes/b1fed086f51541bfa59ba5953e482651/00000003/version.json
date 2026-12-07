@@ -1,0 +1,40 @@
+{
+  "artifacts": {
+    "log": "nodes/b1fed086f51541bfa59ba5953e482651/00000003/logs/GoldenDocumentAnswerGenerator_test.log",
+    "source": "nodes/b1fed086f51541bfa59ba5953e482651/00000003/GoldenDocumentAnswerGenerator.py",
+    "test": "nodes/b1fed086f51541bfa59ba5953e482651/00000003/tests/test_GoldenDocumentAnswerGenerator.py"
+  },
+  "contract_version": "2026.11.25.1",
+  "digests": {
+    "source": "3b40d48f8dfb635f90ea86efa808e4bc8f4fdc671a364f2422c50fa115f5a517",
+    "test": "a4c50fba1d5ade9023453b7b0ab9a30970241dd1e8a5aa07468637044e11fa11"
+  },
+  "fingerprint_inputs": {
+    "parents": {
+      "AtomicQAGenerator": "b84bb71661d3627cdcb8ba6c8ef49e9d687f1f9b2bcc5f6004cba900fe4e1795"
+    },
+    "scheme": "flowx-agent-1",
+    "spec": "3ae582e270b8a01112bd0415f8f856c5e5c35c24271f893b74e2b58c024396e5"
+  },
+  "input_fingerprint": "0a8f18fcece23db013f464f25ff868d71513e4b828dfa7b6dce00ae35396d84e",
+  "node_id": "b1fed086f51541bfa59ba5953e482651",
+  "node_name": "GoldenDocumentAnswerGenerator",
+  "revalidated_from": 2,
+  "scheme": "flowx-agent-1",
+  "source_digest": "3b40d48f8dfb635f90ea86efa808e4bc8f4fdc671a364f2422c50fa115f5a517",
+  "spec": {
+    "depends": [
+      "AtomicQAGenerator"
+    ],
+    "desc": "build the golden document answer and evidence spans for every atomic QA item",
+    "enable": true,
+    "ext_data": {
+      "desc": "no need for ext data",
+      "type": "none"
+    },
+    "meta_node_kind": "WorkflowStepNode",
+    "name": "GoldenDocumentAnswerGenerator",
+    "type": "GoldenDocumentAnswerGenerator"
+  },
+  "version": 3
+}
