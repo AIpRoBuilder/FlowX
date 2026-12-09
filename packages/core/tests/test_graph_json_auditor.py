@@ -3,7 +3,6 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
 from flowx_core.architect.graph import Graph
 from flowx_core.auditor.graph_json_auditor import GraphJsonAuditor
 

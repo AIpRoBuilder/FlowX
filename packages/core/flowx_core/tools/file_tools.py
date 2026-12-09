@@ -1,9 +1,11 @@
-import json
-from pathlib import Path
+# Modified 2026-12-07: normalize imports and preserve truncating AST preview iteration.
 import ast
 import inspect
+import json
 import textwrap
-from typing import Any, Mapping
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
 
 from flowx_core.tools.workflow_node_reference import workflow_node_references
 
@@ -466,7 +468,7 @@ def _extract_card_preview_from_expr(expr: ast.AST, bindings: Mapping[str, Any]) 
 
 	if isinstance(expr, ast.Dict):
 		preview: dict[str, Any] = {}
-		for key_node, value_node in zip(expr.keys, expr.values):
+		for key_node, value_node in zip(expr.keys, expr.values, strict=False):
 			if isinstance(key_node, ast.Constant) and isinstance(key_node.value, str):
 				preview[key_node.value] = _extract_card_preview_from_expr(value_node, bindings)
 		return preview

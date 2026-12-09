@@ -19,6 +19,7 @@
 #   (begin_build/get_tasks/submit_task/...) and expose the service manager; keep native output off the stdio stream.
 # Modified 2026-11-23: add begin_evolve, read_workflow_artifact, and verify_workflow; forbid direct workflow file edits.
 # Modified 2026-11-26: add describe_workflow and document step input modes.
+# Modified 2026-12-07: normalize type imports, optional annotations, and guarded attribute access for Ruff.
 """FastMCP server exposing the FlowX workflow builder and service manager to a coding agent."""
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ import logging
 import os
 import sys
 import threading
-from typing import Any, Callable, Literal, Optional
+from collections.abc import Callable
+from typing import Any, Literal
 
 from .bootstrap import bootstrap_import_paths, load_env_from_runtime_context
 
@@ -149,8 +151,8 @@ async def _call(tool: str, func: Callable[[], Any]) -> str:
         if hasattr(exc, "modified") and hasattr(exc, "remedy"):
             extra.update(
                 error_code="workflow_files_modified_outside_flowx",
-                modified=getattr(exc, "modified"),
-                remedy=getattr(exc, "remedy"),
+                modified=exc.modified,
+                remedy=exc.remedy,
             )
         return _error(tool, str(exc), **extra)
 
@@ -183,7 +185,7 @@ def create_server() -> Any:
 
     # -- workflow builder -------------------------------------------------------------------
     @flowx_mcp.tool()
-    async def create_workflow(name: Optional[str] = None, brief: str = "") -> str:
+    async def create_workflow(name: str | None = None, brief: str = "") -> str:
         """Allocate an empty workflow; `name`, if given, is its folder and workflow_id."""
         return await _call("create_workflow", lambda: {
             "workflow_id": _get_client().create_workflow(name, brief),
@@ -194,11 +196,11 @@ def create_server() -> Any:
     async def begin_build(
         workflow_id: str,
         intent: str = "",
-        target: Optional[str] = None,
-        stages: Optional[list[str]] = None,
+        target: str | None = None,
+        stages: list[str] | None = None,
         runtime_evidence: Any = None,
-        fastapi_port: Optional[int] = None,
-        fastapi_host: Optional[str] = None,
+        fastapi_port: int | None = None,
+        fastapi_host: str | None = None,
         smoke_test: bool = False,
     ) -> str:
         """Open a build revision and return its state with the first contract tasks (`next_tasks`).
@@ -222,12 +224,12 @@ def create_server() -> Any:
         workflow_id: str,
         intent: str = "",
         scope: Literal["graph", "node"] = "node",
-        node: Optional[str] = None,
+        node: str | None = None,
         update_requirement: bool = False,
         cascade: Literal["revalidate", "rewrite"] = "revalidate",
         runtime_evidence: Any = None,
-        fastapi_port: Optional[int] = None,
-        fastapi_host: Optional[str] = None,
+        fastapi_port: int | None = None,
+        fastapi_host: str | None = None,
         smoke_test: bool = False,
     ) -> str:
         """Open an edit revision on a built workflow; never edit workflow files directly.
@@ -273,7 +275,7 @@ def create_server() -> Any:
         return await _call("get_build_events", lambda: _get_client().get_build_events(workflow_id, since, limit))
 
     @flowx_mcp.tool()
-    async def reopen_stage(workflow_id: str, stage: str, step_id: Optional[str] = None, reason: str = "") -> str:
+    async def reopen_stage(workflow_id: str, stage: str, step_id: str | None = None, reason: str = "") -> str:
         """Start a new revision that redoes one stage: requirement (with graph), graph, node (needs step_id)
         or entrypoint. `reason` is the instruction for the rewrite."""
         return await _call(
@@ -311,8 +313,8 @@ def create_server() -> Any:
     async def read_workflow_artifact(
         workflow_id: str,
         slot: Literal["requirement", "graph", "brief", "source", "test", "markdown", "log"],
-        node: Optional[str] = None,
-        version: Optional[int] = None,
+        node: str | None = None,
+        version: int | None = None,
     ) -> str:
         """Read a FlowX-owned workflow artifact as verified read-only text. Edit only via begin_build/begin_evolve."""
         return await _call(
@@ -350,7 +352,7 @@ def create_server() -> Any:
         step_id: str,
         input: Any = None,
         session_id: str = "",
-        file_path: Optional[str] = None,
+        file_path: str | None = None,
         timeout: float = 1200.0,
     ) -> str:
         """Send one step's input to the running service; reports `input_required` with the waiting step
@@ -446,7 +448,7 @@ def run_server(
         _close_client()
 
 
-def main(argv: Optional[list[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Run FlowX as a local stdio MCP server")
     parser.add_argument(
         "-v",

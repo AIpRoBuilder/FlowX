@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: cover service re-rendering on tampered service files, .env preservation, and snapshot integrity gating.
+# Modified 2026-12-07: sort imports for Ruff.
 """The service manager runs, drives and inspects what the builder produced."""
 
 from __future__ import annotations
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import pytest
 from builder_fixtures import CHAIN, Agent, good, plan_script
-
 from flowx_core.builder import WorkflowBuilder, WorkflowFilesModified
 from flowx_core.service import ServiceManager
 

@@ -1,13 +1,15 @@
+# Modified 2026-12-07: modernize collection imports and equivalent unbounded caches.
 from __future__ import annotations
 
 import ast
 import inspect
 import textwrap
+from collections.abc import Mapping
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Mapping, cast
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
 	from ag_ui_workflow import StepMeta
@@ -136,7 +138,7 @@ def _decorator_name(decorator: ast.AST) -> str:
 	return ""
 
 
-@lru_cache(maxsize=None)
+@cache
 def _class_method_defs_from_ast(
 	base_class: type,
 ) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef, ...]:
@@ -212,7 +214,7 @@ def _function_parameter_names_from_ast(
 	return tuple(parameter_names)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _class_method_signature_map_from_ast(base_class: type) -> dict[str, str]:
 	return {
 		function_def.name: _format_function_signature_from_ast(function_def)
@@ -220,7 +222,7 @@ def _class_method_signature_map_from_ast(base_class: type) -> dict[str, str]:
 	}
 
 
-@lru_cache(maxsize=None)
+@cache
 def _class_method_parameter_name_map_from_ast(base_class: type) -> dict[str, tuple[str, ...]]:
 	return {
 		function_def.name: _function_parameter_names_from_ast(function_def)
@@ -405,7 +407,7 @@ def _guidance_helper_priority(method_name: str) -> tuple[int, int]:
 	return (2, len(name))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _subclass_guidance_method_names(
 	base_class: type,
 	subclass_implementation_methods: tuple[str, ...],

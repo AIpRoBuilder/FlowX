@@ -1,9 +1,10 @@
+# Modified 2026-12-07: modernize collection annotations for Python 3.10.
 from __future__ import annotations
 
 import ast
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, List, Set, Tuple
+from typing import Any
 
 from ag_ui_workflow import StepRunOutput, WorkflowStepNode
 
@@ -19,7 +20,7 @@ class BaseAuditor(WorkflowStepNode):
 		super().__init__()
 		# Predefined methods that are allowed even if not defined on the class.
 		default_white_list = {"createGParam", "getGParam"}
-		self.white_list: Set[str] = set(default_white_list)
+		self.white_list: set[str] = set(default_white_list)
 
 	def process_input(
 		self,
@@ -46,11 +47,11 @@ class BaseAuditor(WorkflowStepNode):
 			},
 		)
 
-	def audit_base_file(self, file_path: str) -> tuple[bool, List[RuleViolation]]:
+	def audit_base_file(self, file_path: str) -> tuple[bool, list[RuleViolation]]:
 		"""Backward-compatible name for the base Python-file audit."""
 		return self.audit_file(file_path)
 
-	def audit_file(self, file_path: str) -> tuple[bool, List[RuleViolation]]:
+	def audit_file(self, file_path: str) -> tuple[bool, list[RuleViolation]]:
 		"""Audit a Python file and report undefined self.<method>() calls."""
 
 		path = Path(file_path)
@@ -69,7 +70,7 @@ class BaseAuditor(WorkflowStepNode):
 			)
 			return False, [violation]
 
-		violations: List[RuleViolation] = []
+		violations: list[RuleViolation] = []
 		class_defs = [node for node in tree.body if isinstance(node, ast.ClassDef)]
 		if not class_defs:
 			violations.append(
@@ -86,7 +87,7 @@ class BaseAuditor(WorkflowStepNode):
 
 		return len(violations) == 0, violations
 
-	def _check_self_calls(self, cls: ast.ClassDef, violations: List[RuleViolation]) -> None:
+	def _check_self_calls(self, cls: ast.ClassDef, violations: list[RuleViolation]) -> None:
 		defined_methods = self._collect_defined_methods(cls)
 
 		for call_name, lineno in self._collect_self_calls(cls):
@@ -103,11 +104,11 @@ class BaseAuditor(WorkflowStepNode):
 					)
 				)
 
-	def _collect_defined_methods(self, cls: ast.ClassDef) -> Set[str]:
+	def _collect_defined_methods(self, cls: ast.ClassDef) -> set[str]:
 		return {node.name for node in cls.body if isinstance(node, ast.FunctionDef)}
 
-	def _collect_self_calls(self, cls: ast.ClassDef) -> List[Tuple[str, int]]:
-		calls: List[Tuple[str, int]] = []
+	def _collect_self_calls(self, cls: ast.ClassDef) -> list[tuple[str, int]]:
+		calls: list[tuple[str, int]] = []
 		for node in ast.walk(cls):
 			if isinstance(node, ast.Call):
 				func = node.func

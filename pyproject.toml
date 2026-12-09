@@ -1,5 +1,6 @@
 # Modified 2026-11-22: drop the openai dependency; FlowX no longer calls an LLM and the host coding agent writes
 # the workflow artifacts.
+# Modified 2026-12-09: declare the media image dependency and isolate an upstream deprecation in tests.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -16,6 +17,7 @@ dependencies = [
     "ag-ui-workflow @ git+https://github.com/AIpRoBuilder/ag_ui_worflow.git",
     "fastapi>=0.110",
     "mcp>=1.2.0",
+    "Pillow>=9.1",
     "python-dotenv",
     "uvicorn>=0.30",
 ]
@@ -29,6 +31,8 @@ testpaths = ["tests", "packages/core/tests", "packages/mcp/tests", "packages/sdk
 addopts = "-ra --strict-config --strict-markers"
 filterwarnings = [
     "error::DeprecationWarning",
+    # FastAPI currently imports this deprecated OpenTelemetry module at startup.
+    'ignore:The opentelemetry\._logs module is deprecated since version 1\.46\.0:DeprecationWarning',
 ]
 
 [tool.ruff]

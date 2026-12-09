@@ -4,11 +4,11 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-22: cover the contract protocol; the SDK no longer calls an LLM.
 # Modified 2026-11-23: cover begin_evolve, verify_workflow, and read_artifact.
+# Modified 2026-12-07: sort imports for Ruff.
 from pathlib import Path
 
-import pytest
-
 import flowx_sdk
+import pytest
 from flowx_core.builder import WorkflowBuilder
 from flowx_core.service import ServiceManager
 

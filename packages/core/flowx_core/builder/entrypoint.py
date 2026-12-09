@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
+# Modified 2026-12-07: modernize collection imports.
 """Deterministic rendering of a workflow service entrypoint from published nodes."""
 
 from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "pydaograph_main.py.tmpl"
 

@@ -5,11 +5,13 @@
 # Modified 2026-10-16: drop the removed context_builder subpackage from __all__.
 # Modified 2026-11-22: export the builder and service packages; the LLM subpackages are gone.
 # Modified 2026-12-06: align the package version with the FlowX distribution.
+# Modified 2026-12-07: retain public origin metadata through the provenance module.
 from importlib import import_module
 
-from .provenance import ORIGIN_ID as __origin_id__
-from .provenance import UPSTREAM_REPOSITORY as __upstream_repository__
+from . import provenance as _provenance
 
+__origin_id__ = _provenance.ORIGIN_ID
+__upstream_repository__ = _provenance.UPSTREAM_REPOSITORY
 __version__ = "1.0.2"
 
 __all__ = [

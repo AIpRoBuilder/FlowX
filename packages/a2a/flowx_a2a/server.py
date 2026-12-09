@@ -6,6 +6,7 @@
 # Modified 2026-11-01: A2A has no answer channel, so its builds stay non-interactive.
 # Modified 2026-11-22: a build is an A2A task that is input-required while contract tasks are open; the calling
 #   agent answers with data parts, so the answer channel exists and no LLM runs inside FlowX.
+# Modified 2026-12-07: normalize type imports and optional annotations for Ruff.
 """A2A JSON-RPC adapter: a calling agent writes the artifacts FlowX asks for."""
 
 from __future__ import annotations
@@ -15,9 +16,10 @@ import json
 import os
 import threading
 import uuid
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any, Mapping, Optional
+from typing import Any
 
 from flowx_sdk import FlowXClient
 
@@ -39,8 +41,8 @@ class _Task:
     context_id: str
     status: str
     workflow_id: str = ""
-    message: Optional[dict[str, Any]] = None
-    artifacts: Optional[list[dict[str, Any]]] = None
+    message: dict[str, Any] | None = None
+    artifacts: list[dict[str, Any]] | None = None
 
     def payload(self) -> dict[str, Any]:
         payload = asdict(self)
@@ -63,7 +65,7 @@ class _TaskStore:
             self._tasks[task.id] = task
         return task
 
-    def get(self, task_id: str) -> Optional[_Task]:
+    def get(self, task_id: str) -> _Task | None:
         with self._lock:
             return self._tasks.get(task_id)
 

@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-22: test the contract protocol through the real MCP SDK and FlowX client.
 # Modified 2026-11-23: cover begin_evolve, read_workflow_artifact, verify_workflow, and inline-only submit_task.
+# Modified 2026-12-08: use portable MCP memory streams and verify session teardown across SDK versions.
 """The MCP tools expose the workflow builder and service manager as JSON."""
 
 from __future__ import annotations
@@ -11,12 +12,14 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
 
 import anyio
-import pytest
-from mcp.shared.memory import create_connected_server_and_client_session
-
 import flowx_mcp.server as server_module
+import pytest
+from mcp import ClientSession
+from mcp.shared.memory import create_client_server_memory_streams
 
 REQUIREMENT = """## Background
 Echo.
@@ -54,15 +57,106 @@ def mcp(monkeypatch, tmp_path):
     server_module._close_client()
 
 
+@asynccontextmanager
+async def connected_session(server):
+    """Run an initialized client and server over a real in-memory MCP transport."""
+    # FastMCP 1.x and MCPServer 2.x use different names for their low-level server.
+    lowlevel_server = getattr(server, "_lowlevel_server", None)
+    if lowlevel_server is None:
+        lowlevel_server = server._mcp_server
+
+    async with create_client_server_memory_streams() as (client_streams, server_streams):
+        async with anyio.create_task_group() as task_group:
+            task_group.start_soon(
+                lowlevel_server.run,
+                *server_streams,
+                lowlevel_server.create_initialization_options(),
+            )
+            try:
+                async with ClientSession(*client_streams) as session:
+                    await session.initialize()
+                    yield session
+            finally:
+                task_group.cancel_scope.cancel()
+
+
 def run(server, steps):
     """Run ``steps(call)`` inside one in-memory MCP session; ``call`` returns the tool's JSON."""
     async def exercise():
-        async with create_connected_server_and_client_session(server._mcp_server) as session:
+        async with connected_session(server) as session:
             async def call(tool, /, **arguments):
                 response = await session.call_tool(tool, arguments)
                 return json.loads(response.content[0].text)
             return await steps(call, session)
     return anyio.run(exercise)
+
+
+@pytest.mark.parametrize("server_attribute", ["_mcp_server", "_lowlevel_server"])
+def test_memory_session_teardown_after_error(mcp, monkeypatch, server_attribute):
+    lowlevel_server = getattr(mcp, "_lowlevel_server", None)
+    if lowlevel_server is None:
+        lowlevel_server = mcp._mcp_server
+    original_run = lowlevel_server.run
+    stopped = []
+
+    async def tracked_run(*args):
+        try:
+            await original_run(*args)
+        finally:
+            stopped.append(True)
+
+    monkeypatch.setattr(lowlevel_server, "run", tracked_run)
+    wrapper = SimpleNamespace(**{server_attribute: lowlevel_server})
+
+    async def exercise():
+        with anyio.fail_after(10):
+            with pytest.raises(Exception) as error:
+                async with connected_session(wrapper) as session:
+                    assert {tool.name for tool in (await session.list_tools()).tools} == EXPECTED_TOOLS
+                    raise RuntimeError("intentional session failure")
+            raised = error.value
+            while (nested := getattr(raised, "exceptions", None)) is not None:
+                assert len(nested) == 1
+                raised = nested[0]
+            assert isinstance(raised, RuntimeError)
+            assert str(raised) == "intentional session failure"
+            assert stopped == [True]
+
+            async with connected_session(wrapper) as session:
+                assert {tool.name for tool in (await session.list_tools()).tools} == EXPECTED_TOOLS
+            assert stopped == [True, True]
+
+    anyio.run(exercise)
+
+
+def test_memory_session_teardown_when_initialization_is_cancelled():
+    async def exercise():
+        initialize_received = anyio.Event()
+        stopped = anyio.Event()
+
+        async def unresponsive_server(read_stream, *_args):
+            try:
+                await read_stream.receive()
+                initialize_received.set()
+                await anyio.Event().wait()
+            finally:
+                stopped.set()
+
+        async def cancel_after_initialize(scope):
+            await initialize_received.wait()
+            scope.cancel()
+
+        wrapper = SimpleNamespace(_lowlevel_server=SimpleNamespace(
+            run=unresponsive_server, create_initialization_options=lambda: None,
+        ))
+        with anyio.fail_after(10), anyio.CancelScope() as scope:
+            async with anyio.create_task_group() as task_group:
+                task_group.start_soon(cancel_after_initialize, scope)
+                async with connected_session(wrapper):
+                    pytest.fail("an unresponsive server cannot complete initialization")
+        assert scope.cancel_called and stopped.is_set()
+
+    anyio.run(exercise)
 
 
 def test_registers_the_builder_and_service_tools(mcp):

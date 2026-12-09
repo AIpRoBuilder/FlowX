@@ -3,6 +3,8 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: record per-file digests, verify FlowX-owned files, and expose read-only artifact access.
+# Modified 2026-12-07: modernize collection imports and the deferred return annotation.
+# Modified 2026-12-09: report integrity paths consistently across operating systems.
 """On-disk workflow layout: plan files, versioned node bundles and the manifest.
 
 Layout under ``<workspace>/workflows/<workflow_id>/``::
@@ -21,10 +23,11 @@ from __future__ import annotations
 import json
 import shutil
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import RLock
-from typing import Any, Mapping
+from typing import Any
 
 from flowx_core.tools.artifact_tools import fingerprint_json, text_digest, write_json_atomic
 
@@ -148,7 +151,7 @@ class WorkflowRecord:
         })
 
     @classmethod
-    def load(cls, storage_dir: Path) -> "WorkflowRecord":
+    def load(cls, storage_dir: Path) -> WorkflowRecord:
         data = json.loads((storage_dir / "agent.json").read_text(encoding="utf-8"))
         return cls(
             workflow_id=data["workflow_id"], storage_dir=storage_dir,
@@ -195,7 +198,7 @@ class WorkflowStore:
         )
 
     def _check_digest(self, path: Path, expected: str | None, *, allow_unexpected: bool = False) -> dict[str, Any] | None:
-        relative = str(path.relative_to(self.directory))
+        relative = path.relative_to(self.directory).as_posix()
         if expected is None:
             if not allow_unexpected and path.is_file():
                 return {"path": relative, "status": "unexpected", "expected": None, "actual": _file_digest(path)}
@@ -528,7 +531,7 @@ class WorkflowStore:
                     if path.is_file() and (path.suffix == ".py" or path.name == "workflow.json"):
                         if path.name not in self.record.service_digests:
                             modified.append({
-                                "path": str(path.relative_to(self.directory)),
+                                "path": path.relative_to(self.directory).as_posix(),
                                 "status": "unexpected",
                                 "expected": None,
                                 "actual": _file_digest(path),

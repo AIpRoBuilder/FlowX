@@ -7,6 +7,7 @@
 # Modified 2026-11-11: cover named workflow allocation and existing IDs.
 # Modified 2026-11-22: cover the JSON-lines contract protocol.
 # Modified 2026-11-23: cover begin_evolve, verify_workflow, read_artifact, and rejecting FlowX-owned file paths.
+# Modified 2026-12-07: sort imports for Ruff.
 from __future__ import annotations
 
 import importlib.util
@@ -16,7 +17,6 @@ from pathlib import Path
 from unittest.mock import Mock, create_autospec
 
 import pytest
-
 from flowx_sdk import FlowXClient
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "flowx-workflows" / "scripts"
@@ -168,7 +168,7 @@ def test_main_keeps_sdk_output_off_json_stdout(monkeypatch, capsys):
     assert build.main([]) == 0
     captured = capsys.readouterr()
     lines = [json.loads(line) for line in captured.out.splitlines()]
-    assert lines[0] == {"event": "ready", "workspace": "/tmp/ws"}
+    assert lines[0] == {"event": "ready", "workspace": str(Client.workspace)}
     assert lines[1] == {"ok": True, "op": "create_workflow", "workflow_id": "wf"}
     assert "SDK output" in captured.err and "close output" in captured.err
 

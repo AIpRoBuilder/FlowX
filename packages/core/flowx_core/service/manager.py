@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: verify workflow integrity and re-render derived service package from the verified snapshot before launch.
+# Modified 2026-12-07: chain the readiness timeout to its underlying connection error.
 """Run, drive and inspect the services FlowX built."""
 
 from __future__ import annotations
@@ -121,9 +122,9 @@ class ServiceManager:
             try:
                 with urllib.request.urlopen(f"{record.base_url}/", timeout=1.0):
                     return
-            except OSError:
+            except OSError as exc:
                 if time.monotonic() >= deadline:
-                    raise RuntimeError(f"workflow service at {record.base_url} did not become ready")
+                    raise RuntimeError(f"workflow service at {record.base_url} did not become ready") from exc
                 time.sleep(0.2)
 
     @staticmethod

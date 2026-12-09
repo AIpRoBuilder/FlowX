@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from flowx_core.auditor import (
     BaseAuditor,
     MainEntryPointAuditor,

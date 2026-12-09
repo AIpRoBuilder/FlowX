@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 FlowX contributors
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
+# Modified 2026-12-07: modernize collection imports.
 """Reusable serialization, digest, context-rendering, and artifact helpers."""
 
 from __future__ import annotations
@@ -12,8 +13,9 @@ import json
 import os
 import tokenize
 import uuid
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from flowx_core.tools.file_tools import (
 	collect_session_state_keys_from_node_file,

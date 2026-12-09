@@ -3,15 +3,16 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Added 2026-12-01: offline coverage for async session log/service-file staging and curl PUT uploads.
+# Modified 2026-12-07: sort imports for Ruff.
 from __future__ import annotations
 
 import importlib.util
 import io
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
+from pathlib import Path
 from types import SimpleNamespace
 
 from flowx_core.service import cos_logger

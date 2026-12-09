@@ -1,10 +1,10 @@
+# Modified 2026-12-07: normalize import spacing.
 """Private construction-scoped settings for concrete pooled node instances."""
 
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
-
 
 _NODE_SETTINGS: ContextVar[Mapping[str, Mapping[str, Any]] | None] = ContextVar(
     "flowx_node_settings", default=None,

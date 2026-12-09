@@ -1,10 +1,12 @@
 # Modified 2026-10-13: require explicit JSON node-class maps alongside request-scoped lifecycle.
 # Modified 2026-10-14: declare the dependent, single-pass main-entrypoint audit step.
+# Modified 2026-12-07: modernize annotations while retaining the public union alias.
 from __future__ import annotations
 
 import ast
+from operator import getitem as _getitem
 from pathlib import Path
-from typing import List, Union
+from typing import TYPE_CHECKING, Union
 
 from flowx_core.auditor.base_auditor import BaseAuditor
 from flowx_core.auditor.data import RuleViolation
@@ -18,13 +20,17 @@ class MainEntryPointAuditor(BaseAuditor):
 	DEPENDENCIES = ["main_generate"]
 	INPUT_REQUIRED = False
 
-	RouteFunctionNode = Union[ast.FunctionDef, ast.AsyncFunctionDef]
+	if TYPE_CHECKING:
+		RouteFunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
+	else:
+		# Preserve the typing.Union runtime form for callers inspecting this public alias.
+		RouteFunctionNode = _getitem(Union, (ast.FunctionDef, ast.AsyncFunctionDef))
 
-	def audit_main_entrypoint_file(self, file_path: str, nodes_root: str | None = None) -> tuple[bool, List[RuleViolation]]:
+	def audit_main_entrypoint_file(self, file_path: str, nodes_root: str | None = None) -> tuple[bool, list[RuleViolation]]:
 		"""Backward-compatible name for the main entrypoint audit."""
 		return self.audit_file(file_path, nodes_root=nodes_root)
 
-	def audit_file(self, file_path: str, nodes_root: str | None = None) -> tuple[bool, List[RuleViolation]]:
+	def audit_file(self, file_path: str, nodes_root: str | None = None) -> tuple[bool, list[RuleViolation]]:
 		# Ensure nodes_root is a string if provided
 		if nodes_root is not None:
 			nodes_root = str(nodes_root)
@@ -45,7 +51,7 @@ class MainEntryPointAuditor(BaseAuditor):
 			)
 			return False, [violation]
 
-		violations: List[RuleViolation] = []
+		violations: list[RuleViolation] = []
 
 		# module-level check: disallow imports inside try blocks
 		self._check_no_try_imports(tree, violations)
@@ -378,7 +384,7 @@ class MainEntryPointAuditor(BaseAuditor):
 
 		return len(violations) == 0, violations
 
-	def _check_runtime_api(self, tree: ast.Module, violations: List[RuleViolation]) -> None:
+	def _check_runtime_api(self, tree: ast.Module, violations: list[RuleViolation]) -> None:
 		"""Check constructors and lifecycle without inventing removed engine APIs."""
 		def report(rule: str, detail: str, node: ast.AST) -> None:
 			violations.append(RuleViolation(class_name="(file)", rule=rule, detail=detail, lineno=getattr(node, "lineno", 1)))
@@ -543,7 +549,7 @@ class MainEntryPointAuditor(BaseAuditor):
 					return node.lineno
 		return None
 
-	def _check_no_try_imports(self, tree: ast.AST, violations: List[RuleViolation]) -> None:
+	def _check_no_try_imports(self, tree: ast.AST, violations: list[RuleViolation]) -> None:
 		"""Ensure the module does not use `try: import` or `try: from ... import`.
 
 		Scans the AST for `Try` nodes that contain `Import` or `ImportFrom`
@@ -586,7 +592,7 @@ class MainEntryPointAuditor(BaseAuditor):
 				fields.add(stmt.target.id)
 		return fields
 
-	def _check_required_model_fields(self, class_node: ast.ClassDef, required_fields: set[str], violations: List[RuleViolation]) -> None:
+	def _check_required_model_fields(self, class_node: ast.ClassDef, required_fields: set[str], violations: list[RuleViolation]) -> None:
 		present = self._class_field_names(class_node)
 		missing = sorted(required_fields - present)
 		if missing:
@@ -599,7 +605,7 @@ class MainEntryPointAuditor(BaseAuditor):
 				)
 			)
 
-	def _check_model_has_any_field(self, class_node: ast.ClassDef, allowed_fields: set[str], violations: List[RuleViolation]) -> None:
+	def _check_model_has_any_field(self, class_node: ast.ClassDef, allowed_fields: set[str], violations: list[RuleViolation]) -> None:
 		present = self._class_field_names(class_node)
 		if present.intersection(allowed_fields):
 			return
@@ -617,7 +623,7 @@ class MainEntryPointAuditor(BaseAuditor):
 			)
 		)
 
-	def _check_model_field_not_str_only(self, class_node: ast.ClassDef, field_name: str, violations: List[RuleViolation]) -> None:
+	def _check_model_field_not_str_only(self, class_node: ast.ClassDef, field_name: str, violations: list[RuleViolation]) -> None:
 		for stmt in class_node.body:
 			if not isinstance(stmt, ast.AnnAssign):
 				continue

@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Moved 2026-11-27 from flowx_core/media.py into flowx_core/service/media.py;
 # RunJournal moved to flowx_core/service/run_journal.py.
+# Modified 2026-12-09: use the dry-run video fallback if ffmpeg times out.
 """Media workspace, functional transforms, and provider adapters."""
 
 from __future__ import annotations
@@ -113,7 +114,7 @@ def _minimal_mp4_bytes(
     fps: int = 12,
     rgb: tuple[int, int, int] = (54, 83, 198),
 ) -> bytes:
-    """Create a tiny valid H.264/MPEG-4 MP4 via ffmpeg when available, else an ISO BMFF ftyp+moov stub."""
+    """Create a tiny MP4 via ffmpeg, or an ISO BMFF ftyp+free stub if unavailable."""
     w = max(16, (int(width) // 2) * 2)
     h = max(16, (int(height) // 2) * 2)
     dur = max(0.2, min(float(duration), 30.0))
@@ -127,24 +128,27 @@ def _minimal_mp4_bytes(
                 ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
                 ["-c:v", "mpeg4", "-pix_fmt", "yuv420p"],
             ):
-                proc = subprocess.run(
-                    [
-                        ffmpeg_bin,
-                        "-y",
-                        "-f",
-                        "lavfi",
-                        "-i",
-                        f"color=c=0x{hex_color}:s={w}x{h}:r={rate}:d={dur:.2f}",
-                        *codec_args,
-                        str(target),
-                    ],
-                    capture_output=True,
-                    timeout=15,
-                    check=False,
-                )
+                try:
+                    proc = subprocess.run(
+                        [
+                            ffmpeg_bin,
+                            "-y",
+                            "-f",
+                            "lavfi",
+                            "-i",
+                            f"color=c=0x{hex_color}:s={w}x{h}:r={rate}:d={dur:.2f}",
+                            *codec_args,
+                            str(target),
+                        ],
+                        capture_output=True,
+                        timeout=15,
+                        check=False,
+                    )
+                except subprocess.TimeoutExpired:
+                    break
                 if proc.returncode == 0 and target.is_file() and target.stat().st_size > 0:
                     return target.read_bytes()
-    # Deterministic ISO BMFF ftyp + free box fallback when ffmpeg is absent.
+    # Deterministic ISO BMFF ftyp + free box fallback when ffmpeg is unavailable or fails.
     ftyp = b"isom\x00\x00\x02\x00isomiso2mp41"
     box_ftyp = struct.pack(">I4s", 8 + len(ftyp), b"ftyp") + ftyp
     meta_payload = f"flowx-dry-run:{w}x{h}:{dur:.2f}s".encode("ascii")

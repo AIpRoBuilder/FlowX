@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: add graph diffing for evolve mode and verify published nodes during staging.
+# Modified 2026-12-07: modernize collection imports.
 """Deterministic checks a submitted artifact must pass before it is accepted."""
 
 from __future__ import annotations
@@ -14,10 +15,11 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from flowx_core.architect.graph import Graph, NodeMeta
 from flowx_core.auditor import GraphJsonAuditor, NodeAuditor

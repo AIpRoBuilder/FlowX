@@ -1,8 +1,8 @@
+# Modified 2026-12-07: modernize collection annotations for Python 3.10.
 from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import List, Tuple
 
 from flowx_core.auditor.base_auditor import BaseAuditor
 from flowx_core.auditor.data import RuleViolation
@@ -22,11 +22,11 @@ class OutputAuditor(BaseAuditor):
     Each unique error source is reported as a ``RuleViolation``.
     """
 
-    def audit_log_file(self, log_path: str) -> Tuple[bool, List[RuleViolation]]:
+    def audit_log_file(self, log_path: str) -> tuple[bool, list[RuleViolation]]:
         """Backward-compatible name for the log audit."""
         return self.audit_file(log_path)
 
-    def audit_file(self, file_path: str) -> Tuple[bool, List[RuleViolation]]:
+    def audit_file(self, file_path: str) -> tuple[bool, list[RuleViolation]]:
         """Return ``(ok, violations)`` for a log file.
 
         Args:
@@ -52,7 +52,7 @@ class OutputAuditor(BaseAuditor):
 
         # only keep content until the next section marker (e.g. --- STDOUT ---)
         rest = rest.split("---", 1)[0]
-        violations: List[RuleViolation] = []
+        violations: list[RuleViolation] = []
 
         # pattern matches the typical Python traceback "File "/path.py", line 123".
         pattern = re.compile(r'File ["\'](?P<file>[^"\']+)["\'], line (?P<lineno>\d+)')
@@ -113,7 +113,7 @@ class OutputAuditor(BaseAuditor):
             re.MULTILINE,
         )
 
-        pybind_details: List[str] = []
+        pybind_details: list[str] = []
         for match in pybind_header_pattern.finditer(rest):
             pybind_details.append(
                 f"{match.group('etype').strip()}: {match.group('msg').strip()}"

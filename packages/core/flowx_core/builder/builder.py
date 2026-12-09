@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: add begin_evolve (edit_node/edit_graph modes), verify_workflow, read_artifact, and integrity gating.
 # Modified 2026-11-26: add describe_workflow with per-step input formats and input modes.
+# Modified 2026-12-07: modernize collection imports.
 """The workflow builder: a deterministic pipeline a host coding agent drives.
 
 FlowX no longer writes code. A build is a native ag_ui_workflow run whose gate steps
@@ -19,9 +20,10 @@ import re
 import shutil
 import time
 import uuid
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from threading import RLock
-from typing import Any, Iterable, Literal, Mapping
+from typing import Any, Literal
 
 from flowx_core.builder.contracts import ContractPacket, parse_task_id
 from flowx_core.builder.describe import describe_workflow as describe_workflow_data

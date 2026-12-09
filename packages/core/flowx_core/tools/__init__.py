@@ -1,10 +1,4 @@
-from .file_tools import (
-	compile_node_file_and_get_step_output_card_schema,
-	compile_node_file_and_get_derived_keys,
-	filter_merge_python_imports,
-	merge_text_files,
-	parse_json_file,
-)
+# Modified 2026-12-07: sort tool imports without changing the public export list.
 from .agent_builder_tools import select_python_command
 from .artifact_tools import (
 	fingerprint_json,
@@ -15,6 +9,13 @@ from .artifact_tools import (
 	render_json_context,
 	text_digest,
 	write_json_atomic,
+)
+from .file_tools import (
+	compile_node_file_and_get_derived_keys,
+	compile_node_file_and_get_step_output_card_schema,
+	filter_merge_python_imports,
+	merge_text_files,
+	parse_json_file,
 )
 
 __all__ = [

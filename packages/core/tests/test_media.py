@@ -2,22 +2,26 @@
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
+# Modified 2026-12-07: sort imports for Ruff.
+# Modified 2026-12-09: cover the dry-run video fallback on ffmpeg timeout.
 """Offline tests for media toolkit, AST card/derived auditing, and run journaling."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 from flowx_core.architect.graph import NodeMeta
 from flowx_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
 from flowx_core.auditor.node_auditor import NodeAuditor
+from flowx_core.builder.entrypoint import EntrypointWriter
+from flowx_core.service import media
 from flowx_core.service.media import (
     REQUEST_ID_STATE_KEY,
     WORKFLOW_ROOT_STATE_KEY,
@@ -28,7 +32,6 @@ from flowx_core.tools.file_tools import (
     compile_node_file_and_get_derived_keys,
     compile_node_file_and_get_step_output_card_schema,
 )
-from flowx_core.builder.entrypoint import EntrypointWriter
 
 
 def test_media_space_dry_run_image_resize_crop_video_and_blender(tmp_path: Path) -> None:
@@ -70,6 +73,18 @@ def test_media_space_dry_run_image_resize_crop_video_and_blender(tmp_path: Path)
 
     p_card = prompt_card("A neon skyline at dusk")
     assert p_card["kind"] == "prompt" and p_card["prompt"] == "A neon skyline at dusk"
+
+
+def test_dry_run_video_falls_back_when_ffmpeg_times_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(media.shutil, "which", lambda _: "ffmpeg")
+
+    def timeout(*args: object, **kwargs: object) -> None:
+        raise subprocess.TimeoutExpired(cmd="ffmpeg", timeout=15)
+
+    monkeypatch.setattr(media.subprocess, "run", timeout)
+    data = media._minimal_mp4_bytes(width=320, height=240)
+    assert data[4:8] == b"ftyp"
+    assert b"flowx-dry-run:320x240" in data
 
 
 def test_blender_requires_explicit_opt_in_when_not_dry_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

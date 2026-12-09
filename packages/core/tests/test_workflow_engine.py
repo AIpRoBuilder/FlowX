@@ -1,3 +1,4 @@
+# Modified 2026-12-07: sort imports for Ruff.
 """Modified: direct native construction, minimal JSON and request lifecycle.
 
 Modified: native state identity, request isolation and reusable generation/repair APIs.
@@ -16,16 +17,15 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from typing import Any
 
+import flowx_core.tools.workflow_engine as workflow_engine_module
 import pytest
 from ag_ui_workflow import RunResult, StepRunOutput, WorkflowFileNode, WorkflowPipelinePool, WorkflowStepNode
-from pydaograph import GElement
-
-import flowx_core.tools.workflow_engine as workflow_engine_module
 from flowx_core.tools._node_settings import apply_node_settings, node_settings
 from flowx_core.tools.workflow_engine import (
     close_workflow_engine,
     init_workflow_engine,
 )
+from pydaograph import GElement
 
 
 class _FirstStep(WorkflowStepNode):

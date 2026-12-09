@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: add Mode/SessionPlan, staged graph edits, baseline diffs, child revalidation, and integrity checks.
+# Modified 2026-12-07: modernize collection imports.
 """Build steps for the ag_ui_workflow engine: agent gates plus the deterministic exit steps.
 
 An :class:`AgentGate` is a native step whose wait function pauses the run and hands a
@@ -17,11 +18,12 @@ import difflib
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from threading import Event, RLock
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from ag_ui_workflow import StepRunOutput, WorkflowStepNode
 

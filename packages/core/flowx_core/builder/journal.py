@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: record build mode, baseline_version, edit_impact, and revalidated node status.
+# Modified 2026-12-07: modernize collection imports.
 """Build journal and the state board an agent reads.
 
 Every change to a build goes through :meth:`BuildBoard.emit`: the event is appended to
@@ -14,9 +15,10 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from threading import RLock
-from typing import Any, Mapping
+from typing import Any
 
 STAGE_NAMES = ("requirement", "graph", "nodes", "entrypoint")
 DONE_NODE_STATUSES = frozenset({"published", "reused", "revalidated", "skipped"})

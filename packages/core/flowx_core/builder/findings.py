@@ -3,12 +3,14 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: add graph.edit_noop and builder.integrity rules.
+# Modified 2026-12-07: modernize collection imports.
 """Structured audit findings and the rule catalog shared by contracts and auditors."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 GENERIC_REMEDIATION = "Fix the reported problem and submit the artifact again."
 

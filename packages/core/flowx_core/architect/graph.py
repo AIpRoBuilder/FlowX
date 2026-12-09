@@ -1,9 +1,11 @@
 """Graph class for loading and managing graph structure from JSON."""
 
+# Modified 2026-12-07: modernize annotations and preserve exception causes.
 import json
-from dataclasses import dataclass, asdict, field
+from collections.abc import Iterable, Mapping
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Iterable, Mapping, Set, Tuple
+from typing import Any
 
 from flowx_core.tools.file_tools import collect_session_state_keys_from_node_file
 from flowx_core.tools.workflow_node_reference import canonical_meta_node_kind
@@ -17,16 +19,16 @@ class NodeMeta:
     type: str
     desc: str
     meta_node_kind: str = ""
-    ext_data: Optional[Dict[str, Any] | str] = None
-    inputs_format: Dict[str, str] = field(default_factory=dict)
+    ext_data: dict[str, Any] | str | None = None
+    inputs_format: dict[str, str] = field(default_factory=dict)
     enable: bool = True
-    depends: List[str] = field(default_factory=list)
+    depends: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, node: Mapping[str, Any]) -> "NodeMeta":
         """Build a normalized ``NodeMeta`` from raw graph JSON data."""
         raw_inputs_format = node.get('inputs_format', {})
-        inputs_format: Dict[str, str] = {}
+        inputs_format: dict[str, str] = {}
         if isinstance(raw_inputs_format, Mapping):
             for key, value in raw_inputs_format.items():
                 field_name = str(key).strip()
@@ -52,7 +54,7 @@ class NodeMeta:
             depends=list(depends) if isinstance(depends, list) else [],
         )
     
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert node metadata to dictionary."""
         return asdict(self)
 
@@ -71,8 +73,8 @@ class Graph:
             json.JSONDecodeError: If JSON file is invalid.
         """
         self.graph_json_path = Path(graph_json_path)
-        self.nodes: List[Dict[str, Any]] = []
-        self.node_metas: Dict[str, NodeMeta] = {}
+        self.nodes: list[dict[str, Any]] = []
+        self.node_metas: dict[str, NodeMeta] = {}
         self._load_graph()
     
     def _load_graph(self) -> None:
@@ -81,10 +83,10 @@ class Graph:
             raise FileNotFoundError(f"Graph JSON file not found: {self.graph_json_path}")
         
         try:
-            with open(self.graph_json_path, 'r', encoding='utf-8') as f:
+            with open(self.graph_json_path, encoding='utf-8') as f:
                 graph_data = json.load(f)
         except json.JSONDecodeError as e:
-            raise json.JSONDecodeError(f"Invalid JSON in {self.graph_json_path}: {e.msg}", e.doc, e.pos)
+            raise json.JSONDecodeError(f"Invalid JSON in {self.graph_json_path}: {e.msg}", e.doc, e.pos) from e
         
         # Extract nodes
         if 'nodes' not in graph_data:
@@ -102,9 +104,9 @@ class Graph:
                 node_meta = NodeMeta.from_dict(node)
                 self.node_metas[node_meta.name] = node_meta
             except Exception as e:
-                raise ValueError(f"Failed to create NodeMeta from node {node}: {e}")
+                raise ValueError(f"Failed to create NodeMeta from node {node}: {e}") from e
     
-    def get_node_meta(self, node_name: str) -> Optional[NodeMeta]:
+    def get_node_meta(self, node_name: str) -> NodeMeta | None:
         """Get metadata for a specific node.
         
         Args:
@@ -115,7 +117,7 @@ class Graph:
         """
         return self.node_metas.get(node_name)
     
-    def get_node_metas_as_dict(self) -> Dict[str, Dict[str, Any]]:
+    def get_node_metas_as_dict(self) -> dict[str, dict[str, Any]]:
         """Get all node metadata as dictionary format.
         
         Returns:
@@ -123,7 +125,7 @@ class Graph:
         """
         return {name: meta.to_dict() for name, meta in self.node_metas.items()}
     
-    def get_node_dependencies(self, node_name: str) -> List[str]:
+    def get_node_dependencies(self, node_name: str) -> list[str]:
         """Get dependencies for a specific node.
         
         Args:
@@ -143,7 +145,7 @@ class Graph:
         """
         return len(self.node_metas)
 
-    def _collect_ancestors(self, node_name: str) -> Set[str]:
+    def _collect_ancestors(self, node_name: str) -> set[str]:
         """Collect all ancestor nodes (including itself) by following dependencies.
 
         Args:
@@ -155,8 +157,8 @@ class Graph:
         if node_name not in self.node_metas:
             return set()
 
-        ancestors: Set[str] = set()
-        stack: List[str] = [node_name]
+        ancestors: set[str] = set()
+        stack: list[str] = [node_name]
 
         while stack:
             current = stack.pop()
@@ -170,7 +172,7 @@ class Graph:
 
         return ancestors
 
-    def get_ancestor_session_state_keys(self, node_name: str, include_current: bool = True) -> List[str]:
+    def get_ancestor_session_state_keys(self, node_name: str, include_current: bool = True) -> list[str]:
         """Get all ``session_state`` keys used by a node and its ancestors.
 
         This method uses ``_collect_ancestors`` to resolve relevant node names,
@@ -195,7 +197,7 @@ class Graph:
             return []
 
         node_dir = self.graph_json_path.resolve().parent
-        all_keys: Set[str] = set()
+        all_keys: set[str] = set()
 
         for ancestor_name in ancestor_names:
             node_file = node_dir / f"{ancestor_name}.py"
@@ -217,7 +219,7 @@ class Graph:
             return True
         
         # Build adjacency list treating graph as undirected
-        adj: Dict[str, List[str]] = {name: [] for name in self.node_metas}
+        adj: dict[str, list[str]] = {name: [] for name in self.node_metas}
         
         for node_name, meta in self.node_metas.items():
             # Add edges from node to its dependencies
@@ -243,7 +245,7 @@ class Graph:
         # Graph is weakly connected if all nodes were visited
         return len(visited) == len(self.node_metas)
     
-    def is_dag(self) -> Tuple[bool, Iterable[str]]:
+    def is_dag(self) -> tuple[bool, Iterable[str]]:
         """Check whether a graph JSON definition is a DAG.
 
         Returns a tuple of ``(is_acyclic, cycle_path)``. ``cycle_path`` will be an
@@ -254,14 +256,14 @@ class Graph:
         nodes = self.get_node_metas_as_dict()
 
         # Include referenced-but-undefined nodes to trace cycles across dependencies.
-        all_nodes: Set[str] = set(nodes)
+        all_nodes: set[str] = set(nodes)
         for info in nodes.values():
             for dep in info.get("depends", []) or []:
                 all_nodes.add(str(dep))
 
-        visiting: Set[str] = set()
-        visited: Set[str] = set()
-        cycle: List[str] = []
+        visiting: set[str] = set()
+        visited: set[str] = set()
+        cycle: list[str] = []
 
         def dfs(node: str, stack: list[str]) -> bool:
             if node in visiting:
@@ -293,7 +295,7 @@ class Graph:
 
         return True, []
     
-    def get_topological_sorted_nodes(self) -> List[str]:
+    def get_topological_sorted_nodes(self) -> list[str]:
         """Get nodes in topological order using Kahn's algorithm.
         
         This performs a topological sort on the graph based on node dependencies.
@@ -314,8 +316,8 @@ class Graph:
             raise ValueError(f"Graph contains a cycle: {' -> '.join(cycle_path)}")
         
         # Build in-degree map and adjacency list
-        in_degree: Dict[str, int] = {name: 0 for name in self.node_metas}
-        adj_list: Dict[str, List[str]] = {name: [] for name in self.node_metas}
+        in_degree: dict[str, int] = {name: 0 for name in self.node_metas}
+        adj_list: dict[str, list[str]] = {name: [] for name in self.node_metas}
         
         # Calculate in-degrees and build adjacency list
         for node_name, meta in self.node_metas.items():
@@ -326,7 +328,7 @@ class Graph:
         
         # Initialize queue with nodes that have no dependencies
         queue: deque = deque([name for name in self.node_metas if in_degree[name] == 0])
-        sorted_nodes: List[str] = []
+        sorted_nodes: list[str] = []
         
         # Process nodes in topological order
         while queue:

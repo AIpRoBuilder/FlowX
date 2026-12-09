@@ -1,8 +1,8 @@
 # Modified 2026-10-13: regressions for native JSON/configured pools and lifecycle auditing.
+# Modified 2026-12-07: sort imports for Ruff.
 from pathlib import Path
 
 import pytest
-
 from flowx_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
 
 
@@ -125,6 +125,7 @@ def _load_entrypoint_helpers():
     import base64
     import binascii
     from collections.abc import Mapping
+
     from fastapi import HTTPException
 
     source = _main_source()

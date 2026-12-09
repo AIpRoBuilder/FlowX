@@ -2,21 +2,21 @@
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
+# Modified 2026-12-07: sort imports for Ruff.
 from __future__ import annotations
 
 import importlib.util
 import io
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
-from types import SimpleNamespace
 import urllib.error
 import uuid
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "flowx-workflows" / "scripts" / "runtime.py"
 SPEC = importlib.util.spec_from_file_location("flowx_skill_runtime", SCRIPT)
@@ -287,6 +287,7 @@ def test_readiness_retries_with_a_bounded_deadline(monkeypatch):
 
 def test_check_service_setup_rejects_an_occupied_port(monkeypatch):
     import socket
+
     from flowx_core.tools import agent_builder_tools
 
     monkeypatch.setattr(agent_builder_tools, "select_python_command", lambda: sys.executable)

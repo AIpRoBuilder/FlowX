@@ -1,3 +1,4 @@
+# Modified 2026-12-07: sort imports and modernize type annotations.
 """Modified: audit undecorated nodes and require the abstract file-processing hook.
 
 Modified: fixed automatic-stage metadata and explicit scoped instance initialization.
@@ -8,18 +9,16 @@ from __future__ import annotations
 import ast
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict, List, Set, Optional, Tuple
 
-from flowx_core.auditor.data import RuleViolation
-from flowx_core.auditor.base_auditor import BaseAuditor
 from flowx_core.architect.graph import Graph, NodeMeta
+from flowx_core.auditor.base_auditor import BaseAuditor
+from flowx_core.auditor.data import RuleViolation
 from flowx_core.tools._node_settings import apply_node_settings
 from flowx_core.tools.file_tools import compile_node_file_and_get_derived_keys
 from flowx_core.tools.workflow_node_reference import (
     resolve_workflow_node_reference,
     workflow_node_references,
 )
-
 
 WORKFLOW_NODE_BASE_NAMES = {
     "WorkflowStepNode",
@@ -42,18 +41,18 @@ class NodeAuditor(BaseAuditor):
     def audit_node_file(
         self,
         file_path: str,
-        node_meta: Optional[NodeMeta] = None,
-        graph_plan_path: Optional[str] = None,
-    ) -> tuple[bool, List[RuleViolation]]:
+        node_meta: NodeMeta | None = None,
+        graph_plan_path: str | None = None,
+    ) -> tuple[bool, list[RuleViolation]]:
         """Backward-compatible name for the node audit."""
         return self.audit_file(file_path, node_meta=node_meta, graph_plan_path=graph_plan_path)
 
     def audit_file(
         self,
         file_path: str,
-        node_meta: Optional[NodeMeta] = None,
-        graph_plan_path: Optional[str] = None,
-    ) -> tuple[bool, List[RuleViolation]]:
+        node_meta: NodeMeta | None = None,
+        graph_plan_path: str | None = None,
+    ) -> tuple[bool, list[RuleViolation]]:
         """Audit a Python file and return whether it passes plus violations.
         
         Args:
@@ -89,7 +88,7 @@ class NodeAuditor(BaseAuditor):
             )
             return False, [violation]
 
-        violations: List[RuleViolation] = []
+        violations: list[RuleViolation] = []
         self._check_no_todo_markers(source, violations)
         class_defs = [node for node in tree.body if isinstance(node, ast.ClassDef)]
         if not class_defs:
@@ -103,7 +102,7 @@ class NodeAuditor(BaseAuditor):
             )
 
         # collect all local GParam subclasses defined in this module
-        subclass_names: Set[str] = set()
+        subclass_names: set[str] = set()
         for cls in class_defs:
             for base in cls.bases:
                 if isinstance(base, ast.Name) and base.id == "GParam":
@@ -134,7 +133,7 @@ class NodeAuditor(BaseAuditor):
 
         return len(violations) == 0, violations
 
-    def _check_no_todo_markers(self, source: str, violations: List[RuleViolation]) -> None:
+    def _check_no_todo_markers(self, source: str, violations: list[RuleViolation]) -> None:
         for lineno, line in enumerate(source.splitlines(), start=1):
             if "todo" in line.lower():
                 violations.append(
@@ -150,7 +149,7 @@ class NodeAuditor(BaseAuditor):
         self,
         cls: ast.ClassDef,
         file_path: Path,
-        violations: List[RuleViolation],
+        violations: list[RuleViolation],
     ) -> None:
         """Ensure node class names match the filename prefix (stem)."""
         if not self._is_node_class(cls):
@@ -170,7 +169,7 @@ class NodeAuditor(BaseAuditor):
                 )
             )
 
-    def _check_init(self, cls: ast.ClassDef, violations: List[RuleViolation]) -> None:
+    def _check_init(self, cls: ast.ClassDef, violations: list[RuleViolation]) -> None:
         """Validate an optional node `init(self) -> CStatus` override."""
         if not self._is_node_class(cls):
             return
@@ -197,7 +196,7 @@ class NodeAuditor(BaseAuditor):
                     )
                 )
 
-    def _check_step_id_matches_class_name(self, cls: ast.ClassDef, violations: List[RuleViolation]) -> None:
+    def _check_step_id_matches_class_name(self, cls: ast.ClassDef, violations: list[RuleViolation]) -> None:
         """Ensure WorkflowStep-family classes define STEP_ID equal to class name."""
         if not self._is_workflow_step_node_subclass(cls):
             return
@@ -261,7 +260,7 @@ class NodeAuditor(BaseAuditor):
     def _is_workflow_file_node_subclass(self, cls: ast.ClassDef) -> bool:
         return self._is_direct_or_attr_base_subclass(cls, {"WorkflowFileNode"})
 
-    def _check_file_node_process_input(self, cls: ast.ClassDef, violations: List[RuleViolation]) -> None:
+    def _check_file_node_process_input(self, cls: ast.ClassDef, violations: list[RuleViolation]) -> None:
         """Reject file subclasses that leave the runtime's abstract hook unimplemented."""
         if not self._is_workflow_file_node_subclass(cls):
             return
@@ -282,15 +281,15 @@ class NodeAuditor(BaseAuditor):
                 )
             )
 
-    def _workflow_step_output_method_names_for_class(self, cls: ast.ClassDef) -> List[str]:
-        base_names: Set[str] = set()
+    def _workflow_step_output_method_names_for_class(self, cls: ast.ClassDef) -> list[str]:
+        base_names: set[str] = set()
         for base in cls.bases:
             if isinstance(base, ast.Name):
                 base_names.add(base.id)
             elif isinstance(base, ast.Attribute):
                 base_names.add(base.attr)
 
-        method_names: List[str] = []
+        method_names: list[str] = []
         for reference in workflow_node_references():
             if reference.meta_node_kind not in base_names:
                 continue
@@ -303,7 +302,7 @@ class NodeAuditor(BaseAuditor):
         self,
         cls: ast.ClassDef,
         node_file_path: Path,
-        violations: List[RuleViolation],
+        violations: list[RuleViolation],
     ) -> None:
         if not self._is_node_class(cls):
             return
@@ -331,8 +330,8 @@ class NodeAuditor(BaseAuditor):
                 return node
         return None
 
-    def _collect_target_names(self, target: ast.AST) -> Set[str]:
-        names: Set[str] = set()
+    def _collect_target_names(self, target: ast.AST) -> set[str]:
+        names: set[str] = set()
         if isinstance(target, ast.Name):
             names.add(target.id)
             return names
@@ -341,7 +340,7 @@ class NodeAuditor(BaseAuditor):
                 names.update(self._collect_target_names(elt))
         return names
 
-    def _check_no_unused_local_variables(self, cls: ast.ClassDef, violations: List[RuleViolation]) -> None:
+    def _check_no_unused_local_variables(self, cls: ast.ClassDef, violations: list[RuleViolation]) -> None:
         if not self._is_workflow_step_node_subclass(cls):
             return
 
@@ -349,8 +348,8 @@ class NodeAuditor(BaseAuditor):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
 
-            assigned: Dict[str, int] = {}
-            used: Set[str] = set()
+            assigned: dict[str, int] = {}
+            used: set[str] = set()
 
             for stmt in ast.walk(node):
                 if isinstance(stmt, ast.Name) and isinstance(stmt.ctx, ast.Load):
@@ -404,8 +403,8 @@ class NodeAuditor(BaseAuditor):
     def _check_dependencies_match_node_meta(
         self,
         cls: ast.ClassDef,
-        violations: List[RuleViolation],
-        node_meta: Optional[NodeMeta] = None,
+        violations: list[RuleViolation],
+        node_meta: NodeMeta | None = None,
     ) -> None:
         """Ensure DEPENDENCIES class attribute matches node_meta.depends.
 
@@ -420,7 +419,7 @@ class NodeAuditor(BaseAuditor):
         if not self._is_workflow_step_node_subclass(cls):
             return
 
-        expected: List[str] = list(node_meta.depends) if node_meta.depends else []
+        expected: list[str] = list(node_meta.depends) if node_meta.depends else []
 
         # Locate DEPENDENCIES assignment in the class body.
         # Support both:
@@ -468,7 +467,7 @@ class NodeAuditor(BaseAuditor):
             )
             return
 
-        actual: List[str] = []
+        actual: list[str] = []
         for elt in deps_value.elts:
             if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
                 actual.append(elt.value)
@@ -495,7 +494,7 @@ class NodeAuditor(BaseAuditor):
                 )
             )
 
-    def _check_node_meta_ext_data(self, cls: ast.ClassDef, violations: List[RuleViolation], node_meta: Optional[NodeMeta] = None) -> None:
+    def _check_node_meta_ext_data(self, cls: ast.ClassDef, violations: list[RuleViolation], node_meta: NodeMeta | None = None) -> None:
         """Check if NodeMeta has ext_data, then class must have getExtData method."""
         if node_meta is None or node_meta.ext_data is None:
             return
@@ -517,8 +516,8 @@ class NodeAuditor(BaseAuditor):
     def _check_node_meta_base_class_by_ext_data(
         self,
         cls: ast.ClassDef,
-        violations: List[RuleViolation],
-        node_meta: Optional[NodeMeta] = None,
+        violations: list[RuleViolation],
+        node_meta: NodeMeta | None = None,
     ) -> None:
         """Enforce the required workflow base class from canonical node metadata."""
         if node_meta is None:
@@ -569,8 +568,8 @@ class NodeAuditor(BaseAuditor):
     def _check_dataclass_is_gparam(
         self,
         cls: ast.ClassDef,
-        violations: List[RuleViolation],
-        gparam_subclasses: Set[str],
+        violations: list[RuleViolation],
+        gparam_subclasses: set[str],
     ) -> None:
         """Check that classes with @dataclass decorator are subclasses of GParam."""
         # Check if the class has @dataclass decorator
@@ -617,8 +616,8 @@ class NodeAuditor(BaseAuditor):
     def _check_state_not_gparam(
         self,
         cls: ast.ClassDef,
-        violations: List[RuleViolation],
-        gparam_subclasses: Set[str],
+        violations: list[RuleViolation],
+        gparam_subclasses: set[str],
     ) -> None:
         """Ensure classes whose name contains 'State' are NOT subclasses of GParam.
 
@@ -650,8 +649,8 @@ class NodeAuditor(BaseAuditor):
     def _check_self_calls(
         self,
         cls: ast.ClassDef,
-        violations: List[RuleViolation],
-        gparam_subclasses: Set[str],
+        violations: list[RuleViolation],
+        gparam_subclasses: set[str],
     ) -> None:
         """Examine method bodies for "self" calls and enforce rules.
 
@@ -674,7 +673,7 @@ class NodeAuditor(BaseAuditor):
             ):
                 self._validate_create_gparam_call(node, cls.name, violations, gparam_subclasses)
 
-    def _check_no_try_imports(self, tree: ast.AST, violations: List[RuleViolation]) -> None:
+    def _check_no_try_imports(self, tree: ast.AST, violations: list[RuleViolation]) -> None:
         """Ensure the module does not use `try: import` or `try: from ... import`.
 
         Scans the AST for `Try` nodes that contain `Import` or `ImportFrom`
@@ -702,7 +701,7 @@ class NodeAuditor(BaseAuditor):
         cls: ast.ClassDef,
         node_file_path: Path,
         method: ast.FunctionDef,
-        violations: List[RuleViolation],
+        violations: list[RuleViolation],
         method_name: str,
     ) -> None:
         dependencies, dep_lineno = self._get_class_dependencies(cls)
@@ -793,7 +792,7 @@ class NodeAuditor(BaseAuditor):
                     )
                 )
 
-    def _get_class_dependencies(self, cls: ast.ClassDef) -> Tuple[List[str], int]:
+    def _get_class_dependencies(self, cls: ast.ClassDef) -> tuple[list[str], int]:
         for node in cls.body:
             if isinstance(node, ast.Assign):
                 for target in node.targets:
@@ -806,11 +805,11 @@ class NodeAuditor(BaseAuditor):
                     return values, node.lineno
         return [], cls.lineno
 
-    def _extract_string_list_literal(self, expr: ast.expr) -> List[str]:
+    def _extract_string_list_literal(self, expr: ast.expr) -> list[str]:
         if not isinstance(expr, (ast.List, ast.Tuple)):
             return []
 
-        result: List[str] = []
+        result: list[str] = []
         for item in expr.elts:
             if isinstance(item, ast.Constant) and isinstance(item.value, str) and item.value.strip():
                 result.append(item.value)
@@ -819,11 +818,11 @@ class NodeAuditor(BaseAuditor):
     def _collect_dependency_results_accesses(
         self,
         method: ast.FunctionDef,
-    ) -> Tuple[Set[str], List[Tuple[str, str, int]], bool]:
-        referenced_deps: Set[str] = set()
-        dependency_aliases: Dict[str, str] = {}
-        derived_aliases: Dict[str, str] = {}
-        dependency_value_aliases: Set[str] = set()
+    ) -> tuple[set[str], list[tuple[str, str, int]], bool]:
+        referenced_deps: set[str] = set()
+        dependency_aliases: dict[str, str] = {}
+        derived_aliases: dict[str, str] = {}
+        dependency_value_aliases: set[str] = set()
         references_all_dependencies = False
 
         for node in ast.walk(method):
@@ -857,7 +856,7 @@ class NodeAuditor(BaseAuditor):
                 if alias_derived_dep is not None:
                     derived_aliases[alias_name] = alias_derived_dep
 
-        derived_accesses: List[Tuple[str, str, int]] = []
+        derived_accesses: list[tuple[str, str, int]] = []
         for node in ast.walk(method):
             if not isinstance(node, ast.Subscript):
                 continue
@@ -868,7 +867,7 @@ class NodeAuditor(BaseAuditor):
             if not isinstance(node.value, ast.Attribute) or node.value.attr != "derived":
                 continue
 
-            dep_name: Optional[str] = None
+            dep_name: str | None = None
             dep_expr = node.value.value
             dep_name = self._extract_dependency_key_expr(dep_expr)
             if dep_name is None and isinstance(dep_expr, ast.Name):
@@ -898,9 +897,9 @@ class NodeAuditor(BaseAuditor):
     def _collect_forbidden_dependency_fields(
         self,
         method: ast.FunctionDef,
-    ) -> List[Tuple[str, str, int]]:
-        dependency_aliases: Dict[str, str] = {}
-        dependency_value_aliases: Set[str] = set()
+    ) -> list[tuple[str, str, int]]:
+        dependency_aliases: dict[str, str] = {}
+        dependency_value_aliases: set[str] = set()
 
         for node in ast.walk(method):
             if isinstance(node, ast.For):
@@ -912,14 +911,14 @@ class NodeAuditor(BaseAuditor):
                 if alias_dep is not None:
                     dependency_aliases[alias_name] = alias_dep
 
-        accesses: List[Tuple[str, str, int]] = []
+        accesses: list[tuple[str, str, int]] = []
         for node in ast.walk(method):
             if not isinstance(node, ast.Attribute):
                 continue
             if node.attr not in {"card"}:
                 continue
 
-            dep_name: Optional[str] = None
+            dep_name: str | None = None
             dep_expr = node.value
             dep_name = self._extract_dependency_key_expr(dep_expr)
             if dep_name is None and isinstance(dep_expr, ast.Name):
@@ -933,7 +932,7 @@ class NodeAuditor(BaseAuditor):
 
         return accesses
 
-    def _extract_dependency_derived_expr(self, expr: ast.AST) -> Optional[str]:
+    def _extract_dependency_derived_expr(self, expr: ast.AST) -> str | None:
         if not isinstance(expr, ast.Attribute) or expr.attr != "derived":
             return None
 
@@ -946,10 +945,10 @@ class NodeAuditor(BaseAuditor):
     def _extract_dependency_derived_get_call(
         self,
         node: ast.AST,
-        dependency_aliases: Dict[str, str],
-        derived_aliases: Dict[str, str],
-        dependency_value_aliases: Set[str],
-    ) -> Tuple[Optional[str], Optional[str], int]:
+        dependency_aliases: dict[str, str],
+        derived_aliases: dict[str, str],
+        dependency_value_aliases: set[str],
+    ) -> tuple[str | None, str | None, int]:
         if not isinstance(node, ast.Call):
             return None, None, 0
 
@@ -980,7 +979,7 @@ class NodeAuditor(BaseAuditor):
     def _is_dependency_results_reference(self, node: ast.AST) -> bool:
         return isinstance(node, ast.Name) and node.id == "dependency_results" and isinstance(node.ctx, ast.Load)
 
-    def _extract_dependency_results_value_aliases(self, node: ast.For) -> Set[str]:
+    def _extract_dependency_results_value_aliases(self, node: ast.For) -> set[str]:
         if not isinstance(node.iter, ast.Call):
             return set()
 
@@ -994,7 +993,7 @@ class NodeAuditor(BaseAuditor):
         ):
             return set()
 
-        aliases: Set[str] = set()
+        aliases: set[str] = set()
         if func.attr == "values" and isinstance(node.target, ast.Name):
             aliases.add(node.target.id)
             return aliases
@@ -1006,7 +1005,7 @@ class NodeAuditor(BaseAuditor):
 
         return aliases
 
-    def _extract_dependency_key_expr(self, expr: ast.AST) -> Optional[str]:
+    def _extract_dependency_key_expr(self, expr: ast.AST) -> str | None:
         if isinstance(expr, ast.Subscript):
             if isinstance(expr.value, ast.Name) and expr.value.id == "dependency_results":
                 return self._extract_string_subscript_key(expr)
@@ -1027,7 +1026,7 @@ class NodeAuditor(BaseAuditor):
 
         return None
 
-    def _extract_string_subscript_key(self, node: ast.Subscript) -> Optional[str]:
+    def _extract_string_subscript_key(self, node: ast.Subscript) -> str | None:
         key_node = node.slice
         if isinstance(key_node, ast.Constant) and isinstance(key_node.value, str):
             return key_node.value
@@ -1036,11 +1035,11 @@ class NodeAuditor(BaseAuditor):
     def _load_dependency_derived_keys_map(
         self,
         node_file_path: Path,
-        dependency_names: List[str],
-        violations: List[RuleViolation],
+        dependency_names: list[str],
+        violations: list[RuleViolation],
         class_name: str,
-    ) -> Dict[str, Optional[Set[str]]]:
-        result: Dict[str, Optional[Set[str]]] = {}
+    ) -> dict[str, set[str] | None]:
+        result: dict[str, set[str] | None] = {}
         for dep_name in dependency_names:
             dep_file = self._dependency_file_path(node_file_path=node_file_path, dependency_name=dep_name)
             if not dep_file.is_file():
@@ -1063,8 +1062,8 @@ class NodeAuditor(BaseAuditor):
         self,
         cls: ast.ClassDef,
         node_file_path: Path,
-        violations: List[RuleViolation],
-        graph_plan_path: Optional[str],
+        violations: list[RuleViolation],
+        graph_plan_path: str | None,
     ) -> None:
         if not self._is_workflow_step_node_subclass(cls):
             return
@@ -1098,8 +1097,8 @@ class NodeAuditor(BaseAuditor):
     def _collect_session_state_read_accesses(
         self,
         method: ast.FunctionDef | ast.AsyncFunctionDef,
-    ) -> List[Tuple[str, int]]:
-        aliases: Set[str] = {"session_state"}
+    ) -> list[tuple[str, int]]:
+        aliases: set[str] = {"session_state"}
 
         for node in ast.walk(method):
             if not isinstance(node, ast.Assign) or len(node.targets) != 1:
@@ -1110,7 +1109,7 @@ class NodeAuditor(BaseAuditor):
             if isinstance(node.value, ast.Name) and node.value.id in aliases:
                 aliases.add(target.id)
 
-        reads: List[Tuple[str, int]] = []
+        reads: list[tuple[str, int]] = []
         for node in ast.walk(method):
             if isinstance(node, ast.Subscript):
                 if not isinstance(node.ctx, ast.Load):
@@ -1143,8 +1142,8 @@ class NodeAuditor(BaseAuditor):
         self,
         node_name: str,
         node_file_path: Path,
-        graph_plan_path: Optional[str],
-    ) -> Optional[Set[str]]:
+        graph_plan_path: str | None,
+    ) -> set[str] | None:
         graph_path = Path(graph_plan_path) if graph_plan_path else (node_file_path.parent / "graph_plan.json")
         if not graph_path.is_file():
             return None
@@ -1163,8 +1162,8 @@ class NodeAuditor(BaseAuditor):
         self,
         call_node: ast.Call,
         class_name: str,
-        violations: List[RuleViolation],
-        gparam_subclasses: Set[str],
+        violations: list[RuleViolation],
+        gparam_subclasses: set[str],
     ) -> None:
         """Validate arguments passed to ``self.createGParam``.
 
@@ -1243,7 +1242,7 @@ class NodeAuditor(BaseAuditor):
                 return True
         return False
 
-    def _is_direct_or_attr_base_subclass(self, cls: ast.ClassDef, base_names: Set[str]) -> bool:
+    def _is_direct_or_attr_base_subclass(self, cls: ast.ClassDef, base_names: set[str]) -> bool:
         for base in cls.bases:
             if isinstance(base, ast.Name) and base.id in base_names:
                 return True

@@ -15,14 +15,16 @@
 #   manager) instead of LLM-driven build methods; read methods keep their names and shapes.
 # Modified 2026-11-23: expose begin_evolve, verify_workflow, and read_artifact for safe read-only access and edits.
 # Modified 2026-11-26: expose describe_workflow for step descriptions and input formats.
+# Modified 2026-12-07: normalize collection type imports for Ruff.
 """Python SDK: drive the FlowX workflow builder as a coding agent, and run what it builds."""
 
 from __future__ import annotations
 
 import os
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from threading import RLock
-from typing import Any, Callable, Literal, Mapping
+from typing import Any, Literal
 
 from flowx_core.agent_builder import AgentBuilder
 from flowx_core.builder import BuildSettings, WorkflowBuilder

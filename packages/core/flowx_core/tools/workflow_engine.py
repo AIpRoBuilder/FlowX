@@ -1,3 +1,4 @@
+# Modified 2026-12-07: normalize import spacing and the deferred return annotation.
 """Build and run reusable AG-UI workflows from JSON-named concrete nodes.
 
 Modified: pass explicit concrete class maps directly; use class-declared identities.
@@ -29,7 +30,6 @@ from ag_ui_workflow import (
     WorkflowPipelinePool,
 )
 from pydaograph import GElement, GPipeline
-
 
 _RUN_REQUEST: ContextVar[tuple[Mapping[str, Any], frozenset[str]] | None] = ContextVar(
     "flowx_workflow_request", default=None,
@@ -177,7 +177,7 @@ class FlowXWorkflowEngine(WorkflowEngine):
         *,
         graph_config_id: str,
         pool_size: int = 1,
-    ) -> "FlowXWorkflowEngine":
+    ) -> FlowXWorkflowEngine:
         """Build an engine from an already merged graph, including loop wrappers.
 
         ``build_workflow_pool`` derives step metadata from top-level node classes,

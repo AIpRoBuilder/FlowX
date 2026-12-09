@@ -1,8 +1,9 @@
+# Modified 2026-12-07: sort imports for Ruff while retaining the public exports.
 """FlowX MCP server — wrap core + ag_ui_workflow as MCP tools."""
 
 from importlib.metadata import PackageNotFoundError, version
 
-from .server import main, create_server
+from .server import create_server, main
 
 
 def _distribution_version() -> str:

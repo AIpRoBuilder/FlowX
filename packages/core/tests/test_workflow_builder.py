@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: cover begin_evolve (edit_node/edit_graph), revalidation, staging, and direct-edit integrity checks.
+# Modified 2026-12-07: sort imports for Ruff.
 """Contract-driven builds with a scripted stand-in for the host coding agent."""
 
 from __future__ import annotations
@@ -12,9 +13,16 @@ from pathlib import Path
 
 import pytest
 from builder_fixtures import (
-    CHAIN, DIAMOND, REQUIREMENT, Agent, good, graph_of, node_code, node_test, plan_script,
+    CHAIN,
+    DIAMOND,
+    REQUIREMENT,
+    Agent,
+    good,
+    graph_of,
+    node_code,
+    node_test,
+    plan_script,
 )
-
 from flowx_core.builder import BuildInProgress, BuildSettings, WorkflowBuilder, WorkflowFilesModified
 
 

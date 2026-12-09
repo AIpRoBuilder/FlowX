@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
+# Modified 2026-12-07: use the equivalent unbounded cache decorator.
 """Contracts and the packet an agent receives for one build task.
 
 A contract is the single description of what an artifact must look like: its text, its
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -74,7 +75,7 @@ GRAPH_SCHEMA: dict[str, Any] = {
 _COMMENT = re.compile(r"\A<!--.*?-->\s*", re.DOTALL)
 
 
-@lru_cache(maxsize=None)
+@cache
 def contract_text(name: str) -> str:
     """A contract's instructions; the leading attribution comment is for readers of the file, not the agent."""
     return _COMMENT.sub("", (TEXT_DIR / f"{name}.md").read_text(encoding="utf-8"))

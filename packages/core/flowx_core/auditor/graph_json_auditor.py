@@ -1,11 +1,12 @@
 # Modified 2026-10-14: audit graph-generation workflow requests without repair retries.
+# Modified 2026-12-07: sort imports and modernize collection annotations.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict
 from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any
 
 from ag_ui_workflow import StepRunOutput
 
@@ -54,7 +55,7 @@ class GraphJsonAuditor(BaseJsonAuditor):
 			"violations": [asdict(violation) for violation in violations],
 		})
 
-	def _extract_ext_type(self, node: Dict[str, Any]) -> str:
+	def _extract_ext_type(self, node: dict[str, Any]) -> str:
 		ext_data = node.get("ext_data")
 		if isinstance(ext_data, dict):
 			return str(ext_data.get("type", "")).strip().lower()
@@ -62,10 +63,10 @@ class GraphJsonAuditor(BaseJsonAuditor):
 			return ext_data.strip().lower()
 		return ""
 
-	def _extract_meta_node_kind(self, node: Dict[str, Any]) -> str:
+	def _extract_meta_node_kind(self, node: dict[str, Any]) -> str:
 		return str(node.get("meta_node_kind") or node.get("metaNodeKind") or "").strip()
 
-	def _inputs_format_violations(self, name: str, node: Dict[str, Any], index: int) -> List[JsonRuleViolation]:
+	def _inputs_format_violations(self, name: str, node: dict[str, Any], index: int) -> list[JsonRuleViolation]:
 		ext_type = self._extract_ext_type(node)
 		raw_format = node.get("inputs_format")
 		if ext_type == "user_file_input":
@@ -76,7 +77,7 @@ class GraphJsonAuditor(BaseJsonAuditor):
 			return []
 		if not isinstance(raw_format, Mapping) or not raw_format:
 			return [JsonRuleViolation("graph", "inputs_format", f"Node {name!r}: `user_input` needs a non-empty `inputs_format` mapping.", index)]
-		violations: List[JsonRuleViolation] = []
+		violations: list[JsonRuleViolation] = []
 		for field_name, declared in raw_format.items():
 			if not isinstance(field_name, str) or not field_name.strip():
 				violations.append(JsonRuleViolation("graph", "inputs_format", f"Node {name!r}: input field names must be non-empty strings.", index))
@@ -84,7 +85,7 @@ class GraphJsonAuditor(BaseJsonAuditor):
 				violations.append(JsonRuleViolation("graph", "inputs_format", f"Node {name!r}: input field {field_name!r} must use one of {sorted(_INPUT_FIELD_TYPES)}.", index))
 		return violations
 
-	def audit_graph_json(self, source: Graph) -> tuple[bool, List[JsonRuleViolation]]:
+	def audit_graph_json(self, source: Graph) -> tuple[bool, list[JsonRuleViolation]]:
 		"""Validate that every node's ``name`` matches its ``type``, check for cycles, and connectivity.
 
 		Args:
@@ -97,8 +98,8 @@ class GraphJsonAuditor(BaseJsonAuditor):
 		"""
 
 		graph = source  # Already a Graph object
-		violations: List[JsonRuleViolation] = []
-		node_by_name: Dict[str, Dict[str, Any]] = {}
+		violations: list[JsonRuleViolation] = []
+		node_by_name: dict[str, dict[str, Any]] = {}
 
 		for node in graph.nodes:
 			if not isinstance(node, dict):

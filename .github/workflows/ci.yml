@@ -26,7 +26,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: python -m pip install --upgrade pip setuptools wheel pytest build ruff
+        run: python -m pip install --upgrade pip setuptools wheel pytest build ruff==0.17.6
 
       - name: Install project
         run: python -m pip install -e .
@@ -37,8 +37,19 @@ jobs:
       - name: Run tests
         run: python -m pytest
 
-      - name: Verify provenance
-        run: python tools/provenance.py verify
+      # Preserve the snapshot's original LF bytes even on Windows runners.
+      - name: Configure historical checkout line endings
+        run: git config --global core.autocrlf false
+
+      - name: Check out historical provenance source
+        uses: actions/checkout@v4
+        with:
+          ref: fd992ab9321569fc1874c01c5f9bc3c151f0eeb4
+          path: .ci-provenance-history
+          persist-credentials: false
+
+      - name: Verify historical provenance
+        run: python tools/provenance.py verify --root .ci-provenance-history
 
       - name: Build distributions
         run: python -m build

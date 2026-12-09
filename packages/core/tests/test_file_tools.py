@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from flowx_core.tools.file_tools import parse_json_file
 
 

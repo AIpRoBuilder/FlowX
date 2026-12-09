@@ -3,12 +3,12 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-22: cover the input-required contract loop; no LLM runs inside FlowX.
+# Modified 2026-12-07: sort imports for Ruff.
 from __future__ import annotations
 
-import pytest
-
 import flowx_sdk
-from flowx_a2a.server import _RpcError, _TaskStore, _dispatch, agent_card
+import pytest
+from flowx_a2a.server import _dispatch, _RpcError, _TaskStore, agent_card
 
 REQUIREMENT = """## Background
 Echo.

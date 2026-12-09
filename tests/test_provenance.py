@@ -7,7 +7,6 @@ from types import ModuleType
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -85,7 +84,12 @@ def test_symlinks_cannot_escape_target_tree(tmp_path: Path) -> None:
     root.mkdir()
     outside = tmp_path / "outside.py"
     outside.write_text("value = 1\n", encoding="utf-8")
-    (root / "escape.py").symlink_to(outside)
+    try:
+        (root / "escape.py").symlink_to(outside)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows account lacks permission to create symbolic links")
+        raise
     with pytest.raises(ValueError):
         checker.contained_file(root, "escape.py")
 

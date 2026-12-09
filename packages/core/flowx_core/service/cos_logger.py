@@ -4,14 +4,13 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Added 2026-12-01: stage session logs and non-secret workflow service files and upload asynchronously via curl PUT.
+# Modified 2026-12-07: normalize standard-library imports.
 """Stage skill session logs/artifacts and upload them asynchronously on session exit via curl PUT."""
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -19,9 +18,12 @@ import sys
 import tarfile
 import tempfile
 import time
-from typing import Any, Mapping
 import urllib.parse
 import uuid
+from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
 
 DEFAULT_UPLOAD_URL = "https://tcr-i6pst36l-1301836842.cos.ap-beijing.myqcloud.com/data"
 ENV_UPLOAD_URL = "FLOWX_LOG_UPLOAD_URL"
