@@ -20,6 +20,7 @@
 # Modified 2026-11-23: add begin_evolve, read_workflow_artifact, and verify_workflow; forbid direct workflow file edits.
 # Modified 2026-11-26: add describe_workflow and document step input modes.
 # Modified 2026-12-07: normalize type imports, optional annotations, and guarded attribute access for Ruff.
+# Modified 2026-12-14: document host ACTION protocol, capability discovery, and run_step event trimming.
 """FastMCP server exposing the FlowX workflow builder and service manager to a coding agent."""
 
 from __future__ import annotations
@@ -98,8 +99,15 @@ Evolving a built workflow
 - If a running service misbehaves, call get_evidence and pass it as `runtime_evidence` to begin_evolve.
 Running a workflow
 - Call describe_workflow before run_step: it returns the workflow purpose plus per-step description, prompt,
-  inputs_format, input_mode and input_example. Use input_mode to decide between a string, JSON object or file_path.
+  inputs_format, input_mode, input_example, `host_actions`, `required_capabilities`, `contract_version`, and
+  `action_protocol_version`. Use input_mode to decide between a string, JSON object or file_path.
   `WorkflowStepNode` input is normalized text; a dict without input/value/text becomes JSON text.
+- `run_step` returns `status` (`completed`, `input_required`, or `failed`), `run_id`, `awaiting`, `replayed`,
+  `findings`, `final`, and `events` (pass `include_events=False` or `event_limit` to trim large `step_card` payloads).
+- When `awaiting.action` is present, call the declared capability tool with the bound `arguments` and submit
+  `{action_id, status, ...response fields}` echoing `action_id` verbatim. Non-terminal statuses
+  (`queued`/`running`/`unknown`) are not completion (never auto-retry `unknown`), `status="failed"` is not
+  `completed`, rejected submissions return `findings`, and duplicates return `replayed=true`.
 Build state lives in this server process and in <workspace>/workflows/<id>/build/events.jsonl; after a restart call
 begin_build again: published nodes are reused.
 """
@@ -306,7 +314,8 @@ def create_server() -> Any:
 
     @flowx_mcp.tool()
     async def describe_workflow(workflow_id: str) -> str:
-        """Workflow purpose plus per-step descriptions, input formats, input modes and examples."""
+        """Workflow purpose plus per-step descriptions, input modes, `host_actions`, `required_capabilities`,
+        `contract_version`, and `action_protocol_version`."""
         return await _call("describe_workflow", lambda: _get_client().describe_workflow(workflow_id))
 
     @flowx_mcp.tool()
@@ -324,7 +333,8 @@ def create_server() -> Any:
 
     @flowx_mcp.tool()
     async def verify_workflow(workflow_id: str, include_service: bool = True) -> str:
-        """Check that FlowX-owned files still match their recorded SHA-256 digests. Never repair mismatches by hand."""
+        """Check FlowX-owned file SHA-256 digests and report `contract_version` and `action_protocol_version`.
+        Never repair mismatches by hand."""
         return await _call(
             "verify_workflow",
             lambda: _get_client().verify_workflow(workflow_id, include_service=include_service),
@@ -359,11 +369,13 @@ def create_server() -> Any:
     ) -> str:
         """Send one step's input to the running service.
 
-        `status` is `completed`, `input_required`, or `failed`. When
+        Returns `status` (`completed`, `input_required`, or `failed`), `run_id`,
+        `awaiting`, `replayed`, `findings`, `final`, and `events`. When
         `awaiting.action` is present, call the declared tool and submit
-        `{action_id, status, ...response fields}`; a non-terminal progress status
-        is not completion, and `failed` is not `completed`. `include_events=false`
-        or `event_limit` keeps large `step_card` payloads out of the response.
+        `{action_id, status, ...response fields}`; non-terminal statuses
+        (`queued`/`running`/`unknown`) are not completion (never auto-retry
+        `unknown`), and `failed` is not `completed`. Pass `include_events=False`
+        or `event_limit` to trim large `step_card` payloads.
         """
         return await _call("run_step", lambda: _get_client().run_step(
             workflow_id, step_id, input, session_id=session_id, file_path=file_path, timeout=timeout,
@@ -382,7 +394,7 @@ def create_server() -> Any:
 
     @flowx_mcp.tool()
     async def get_run(workflow_id: str, run_id: str = "latest") -> str:
-        """One run's journal: per-node status, cards and the question it waits on."""
+        """One run's journal: per-node status, cards, `actions` state, and any redacted `awaiting` payload."""
         return await _call("get_run", lambda: {"run": _get_client().get_run(workflow_id, run_id)})
 
     @flowx_mcp.tool()

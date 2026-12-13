@@ -211,6 +211,10 @@ def test_contract_round_trip_over_mcp(mcp):
         described = await call("describe_workflow", workflow_id="demo")
         assert described["ok"] is True
         assert described["description"] == "Echo text"
+        assert described["host_actions"] == []
+        assert described["required_capabilities"] == {}
+        assert described["contract_version"]
+        assert isinstance(described["action_protocol_version"], int)
         assert described["nodes"] == [{
             "step_id": "Echo",
             "node_id": None,
@@ -299,6 +303,7 @@ def test_mcp_verify_read_evolve_and_inline_only_submit(mcp, tmp_path):
 
         clean = await call("verify_workflow", workflow_id="demo")
         assert clean["ok"] is True and clean["modified"] == []
+        assert clean["contract_version"] and isinstance(clean["action_protocol_version"], int)
 
         # Tampering with plan/workflow.json is caught by verify_workflow and blocks begin_evolve.
         await call("abort_build", workflow_id="demo")
@@ -310,3 +315,36 @@ def test_mcp_verify_read_evolve_and_inline_only_submit(mcp, tmp_path):
         assert blocked["ok"] is False and blocked["error_code"] == "workflow_files_modified_outside_flowx"
 
     run(mcp, steps)
+
+
+def test_mcp_run_step_forwards_event_trimming_options(mcp, monkeypatch):
+    seen: list[tuple[tuple, dict]] = []
+
+    class StubClient:
+        def run_step(self, *args, **kwargs):
+            seen.append((args, kwargs))
+            return {
+                "workflow_id": args[0], "session_id": "s1", "run_id": "r1", "step_id": args[1],
+                "status": "input_required", "awaiting": {"stepId": args[1], "action": {"action_id": "act_1"}},
+                "replayed": False, "findings": [], "final": None, "events": [],
+            }
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(server_module, "_client", StubClient())
+
+    async def steps(call, session):
+        reply = await call(
+            "run_step", workflow_id="demo", step_id="Video",
+            input={"action_id": "act_1", "status": "running"},
+            include_events=False, event_limit=2,
+        )
+        assert reply["ok"] is True and reply["status"] == "input_required"
+        assert reply["awaiting"]["action"]["action_id"] == "act_1"
+
+    run(mcp, steps)
+    assert seen == [(
+        ("demo", "Video", {"action_id": "act_1", "status": "running"}),
+        {"session_id": "", "file_path": None, "timeout": 1200.0, "include_events": False, "event_limit": 2},
+    )]
