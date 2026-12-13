@@ -4,11 +4,11 @@ Modified 2026-11-22: describe the workflow builder's gate steps; the LLM generat
 Modified 2026-11-23: document FlowX-owned workflow file integrity checks, evolve modes, and optional OS sandboxing.
 Modified 2026-11-25: update WorkflowFileNode contract to files: dict[str, bytes] and multi-file HTTP decoding.
 Modified 2026-11-26: document inputs_format semantics and GET /api/steps.
+Modified 2026-12-11: pin engine v0.2.0 and document ACTION submissions and dispositions.
 
-FlowX targets the request-scoped `ag_ui_workflow` API, verified against upstream
-revision `27a8b4f` (with the `dict[str, bytes]` file-node update, 2026-11-25). That
-revision still reports package version `0.1.0`; the version string alone does not
-distinguish the older API.
+FlowX targets the request-scoped `ag_ui_workflow` API, verified against tag
+`v0.2.0` (which exports `ACTION_PROTOCOL_VERSION`). Older revisions still report
+package version `0.1.0`; the version string alone does not distinguish them.
 
 - Engine step metadata follows upstream `ag_ui_workflow.StepMeta`: `id` and
   `dependencies` are required, while `title`, `prompt`, `inputRequired`,
@@ -22,10 +22,12 @@ distinguish the older API.
   a dict without `input`/`value`/`text` becomes JSON text. Nodes that declare
   several input fields must parse that JSON text themselves.
 - Generated services expose `GET /api/steps`, which merges the graph node
-  `desc`/`inputs_format` with `STEP_CHAIN` `title`/`prompt`/`inputRequired`.
+  `desc`/`inputs_format` with `STEP_CHAIN` `title`/`prompt`/`inputRequired`,
+  plus the bound `action` field (null when the step declares none).
   `POST /api/run-step` rejects a multi-field dict that uses the reserved
   `input`/`value`/`text` keys and checks declared field types when a dict is
-  submitted.
+  submitted. A service whose steps declare `ACTION` refuses to start lifespans
+  on an engine without `ACTION_PROTOCOL_VERSION`.
 - JSON pipeline pools require `node_classes`, keyed by each JSON node's `name`,
   with true concrete classes taken from a `NODES` tuple:
   `NODE_CLASSES = {node.STEP_ID: node for node in NODES}`.
@@ -66,6 +68,27 @@ distinguish the older API.
 - Nodes install their own wait callbacks. Paused requests retain a pipeline slot;
   session reset cancels the old request before rotating its ID. Pool size comes
   from the planning config and resources close at backend shutdown.
+
+## ACTION submission dispositions
+
+`run_step` (`/api/run-step`) returns `status` `completed`, `input_required`, or
+`failed`; `input_required` carries the whole `awaiting` payload, including the
+bound `action` when the step declares one. The `request_id` used to bind and
+journal a run is the same value as `runs/<run_id>/run.json`, so the manifest and
+journal join without extra context.
+
+| disposition | Condition | Engine action |
+|---|---|---|
+| `stored` | no `ACTION` declared, or terminal with a passing submission | write `inputs`, state → `running` |
+| `absorbed` | `ACTION` declared and `status ∈ {queued, running, unknown}` | record progress only; do not write `inputs`, do not burn an attempt |
+| `rejected` | `action_id` mismatch, or terminal but schema/artifact shape fails | record findings, `attempt += 1`, stay `awaiting_input` |
+| `exhausted` | `attempt > policy.max_attempts` | `param.fail(step_id, ...)` |
+| `replayed` | same `action_id` + same payload digest + already accepted | stored verdict, no re-run |
+
+Terminal statuses are exactly `{completed, failed, cancelled}`. `unknown` is
+non-terminal and returns `resolution_required: true`; automatic retry is
+forbidden. `policy.redact` argument values are replaced by their SHA-256 in
+`run.json`.
 
 ## Workflow file ownership, integrity, and evolve modes
 

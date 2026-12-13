@@ -28,7 +28,8 @@ from flowx_core.tools.workflow_node_reference import (
 
 # Bump when a contract's meaning changes; stored with every node version.
 # Modified 2026-11-25: bump CONTRACT_VERSION for WorkflowFileNode dict[str, bytes] contract.
-CONTRACT_VERSION = "2026.11.25.1"
+# Modified 2026-12-11: bump CONTRACT_VERSION for the host ACTION protocol and expose its dialect.
+CONTRACT_VERSION = "2026.12.11.1"
 
 TEXT_DIR = Path(__file__).resolve().parent / "contract_text"
 
@@ -75,6 +76,43 @@ GRAPH_SCHEMA: dict[str, Any] = {
 _COMMENT = re.compile(r"\A<!--.*?-->\s*", re.DOTALL)
 
 
+ACTION_SPEC_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["schema_version", "source", "capability", "tool", "arguments", "response"],
+    "properties": {
+        "schema_version": {"const": 1},
+        "source": {"enum": ["host_tool", "host_reasoning", "user", "external_system"]},
+        "capability": {"type": "string", "minLength": 1},
+        "tool": {"type": "string", "minLength": 1},
+        "arguments": {
+            "type": "object",
+            "additionalProperties": {
+                "oneOf": [
+                    {"type": "object", "required": ["$literal"], "properties": {"$literal": {}}, "additionalProperties": False},
+                    {"type": "object", "required": ["$ref"], "properties": {"$ref": {"type": "string"}}, "additionalProperties": False},
+                ],
+            },
+            "description": 'Each value is `{"$literal": <json>}` or `{"$ref": ...}` (`input.<f>`, `step.<id>.derived.<k>`, `run.id`, `workflow.id`, `workflow.version`, `session.id`).',
+        },
+        "response": {
+            "type": "object",
+            "description": 'Narrow dialect: type, required, properties, items, enum, minItems, maxItems, pattern, oneOf; `{"$artifact": true}` expands to ARTIFACT_REF_SCHEMA.',
+        },
+        "policy": {
+            "type": "object",
+            "properties": {
+                "max_attempts": {"type": "integer", "minimum": 1, "default": 3},
+                "accepts_progress": {"type": "boolean", "default": True},
+                "expires_after_seconds": {"type": "number"},
+                "redact": {"type": "array", "items": {"type": "string"}},
+            },
+            "additionalProperties": True,
+        },
+        "presentation": {"type": "object"},
+    },
+}
+
+
 @cache
 def contract_text(name: str) -> str:
     """A contract's instructions; the leading attribution comment is for readers of the file, not the agent."""
@@ -110,6 +148,7 @@ def node_contract() -> dict[str, Any]:
         "test_instructions": contract_text("node_test"),
         "rules": rules_for("node"),
         "node_types": render_workflow_step_meta_catalog(),
+        "action_spec": ACTION_SPEC_SCHEMA,
     }
 
 
@@ -181,6 +220,7 @@ def submit_spec(stage: str, step_id: str, *, require_tests: bool = True) -> dict
 
 
 __all__ = [
+    "ACTION_SPEC_SCHEMA",
     "CONTRACT_VERSION",
     "ContractPacket",
     "GRAPH_SCHEMA",

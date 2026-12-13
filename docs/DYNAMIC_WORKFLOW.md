@@ -126,3 +126,27 @@ only for what is missing. Build state is in memory; a restarted process reports 
 logs to `logs/service.log`, and waits until `GET /` answers. `run_step` and `reset_session` use the generated
 service's `/api/run-step` and `/api/reset-session`; `list_runs`, `get_run` and `evidence` read `runs/`. `evidence`
 returns the latest run journal and the service log tail for `begin_build(runtime_evidence=..., target=<node>)`.
+
+### Host actions (`ACTION`)
+
+The protocol core is the installed engine's `docs/ACTION_PROTOCOL.md`. A node
+declares a literal `ACTION` dict (`schema_version`, `source`, `capability`,
+`tool`, `arguments`, `response`, `policy`, `presentation`); FlowX validates it at
+build time and never enriches, executes, or writes bound arguments back into
+`StepMeta`. `describe_workflow` reports per-step `action`, top-level
+`host_actions`, `required_capabilities`, and `action_protocol_version`.
+
+`run_step` returns `status` (`completed | input_required | failed`), `run_id`,
+`awaiting`, `replayed`, `findings`, `final`, and — unless `include_events=false`
+or `event_limit` trims them — `events`. When `awaiting.action` is present, call
+the declared tool and submit the result with the same `action_id`.
+
+| disposition | Condition | Host-visible result |
+|---|---|---|
+| `stored` | no `ACTION`, or terminal with a passing submission | step proceeds |
+| `absorbed` | `ACTION` and `status ∈ {queued, running, unknown}` | still `input_required`; no attempt consumed |
+| `rejected` | `action_id` mismatch or terminal shape failure | `findings`; still `input_required` |
+| `exhausted` | `attempt > policy.max_attempts` | `failed` |
+| `replayed` | duplicate `action_id` + payload digest | stored verdict, `replayed=true` |
+
+`policy.redact` field values are replaced by their SHA-256 in `runs/<run_id>/run.json`.

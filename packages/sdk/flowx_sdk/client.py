@@ -187,8 +187,14 @@ class FlowXClient:
     def service_status(self, workflow_id: str) -> dict[str, Any]:
         return self.services.status(workflow_id)
 
-    def run_step(self, workflow_id: str, step_id: str, input: Any = None, **options: Any) -> dict[str, Any]:
-        return self.services.run_step(workflow_id, step_id, input, **options)
+    def run_step(
+        self, workflow_id: str, step_id: str, input: Any = None, *,
+        include_events: bool = True, event_limit: int = 0, **options: Any,
+    ) -> dict[str, Any]:
+        """Send one step's input; ``status`` is ``completed``, ``input_required`` (may include ``awaiting.action``), or ``failed``."""
+        return self.services.run_step(
+            workflow_id, step_id, input, include_events=include_events, event_limit=event_limit, **options,
+        )
 
     def reset_session(self, workflow_id: str, session_id: str = "") -> dict[str, Any]:
         return self.services.reset_session(workflow_id, session_id)

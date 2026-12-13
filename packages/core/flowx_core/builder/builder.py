@@ -5,6 +5,7 @@
 # Modified 2026-11-23: add begin_evolve (edit_node/edit_graph modes), verify_workflow, read_artifact, and integrity gating.
 # Modified 2026-11-26: add describe_workflow with per-step input formats and input modes.
 # Modified 2026-12-07: modernize collection imports.
+# Modified 2026-12-11: report the contract and engine action-protocol versions from describe/verify.
 """The workflow builder: a deterministic pipeline a host coding agent drives.
 
 FlowX no longer writes code. A build is a native ag_ui_workflow run whose gate steps
@@ -25,7 +26,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, Literal
 
-from flowx_core.builder.contracts import ContractPacket, parse_task_id
+from flowx_core.builder.contracts import CONTRACT_VERSION, ContractPacket, parse_task_id
 from flowx_core.builder.describe import describe_workflow as describe_workflow_data
 from flowx_core.builder.gates import (
     COMPILE_STEP,
@@ -47,6 +48,7 @@ from flowx_core.builder.gates import (
 from flowx_core.builder.journal import BuildBoard, BuildJournal
 from flowx_core.builder.store import WorkflowFilesModified, WorkflowRecord, WorkflowStore
 from flowx_core.builder.verify import topological_order, validate_graph_structure
+from flowx_core.engine_support import action_protocol_version
 from flowx_core.tools.workflow_engine import FlowXWorkflowEngine, init_workflow_engine
 
 _SETTLE_SECONDS = 30.0
@@ -222,7 +224,10 @@ class WorkflowBuilder:
 
     def verify_workflow(self, workflow_id: str, *, include_service: bool = True) -> dict[str, Any]:
         """Verify FlowX-owned workflow files against their recorded SHA-256 digests."""
-        return self.store(workflow_id).verify(include_service=include_service)
+        report = self.store(workflow_id).verify(include_service=include_service)
+        report["contract_version"] = CONTRACT_VERSION
+        report["action_protocol_version"] = action_protocol_version()
+        return report
 
     def read_artifact(
         self, workflow_id: str, slot: str, *, node: str | None = None, version: int | None = None,

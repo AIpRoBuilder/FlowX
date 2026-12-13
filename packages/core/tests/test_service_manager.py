@@ -8,13 +8,16 @@
 
 from __future__ import annotations
 
+import io
 import socket
+import urllib.error
 from pathlib import Path
 
 import pytest
 from builder_fixtures import CHAIN, Agent, good, plan_script
 from flowx_core.builder import WorkflowBuilder, WorkflowFilesModified
 from flowx_core.service import ServiceManager
+from flowx_core.service.manager import ActionRejected, _http
 
 
 def free_port() -> int:
@@ -51,6 +54,11 @@ def test_service_runs_steps_and_journals_results(stack) -> None:
 
     first = services.run_step(workflow_id, "Greeter", "")
     assert first["status"] == "completed", first
+    assert first["run_id"] == services.list_runs(workflow_id)[0]["run_id"]
+    trimmed = services.run_step(workflow_id, "Greeter", "", include_events=False)
+    assert trimmed["status"] == "completed" and trimmed["events"] == []
+    limited = services.run_step(workflow_id, "Greeter", "", event_limit=1)
+    assert len(limited["events"]) <= 1
     assert services.get_run(workflow_id)["run_id"]
     assert services.list_runs(workflow_id)[0]["status"] in {"completed", "running"}
     evidence = services.evidence(workflow_id)
@@ -61,6 +69,50 @@ def test_service_runs_steps_and_journals_results(stack) -> None:
     assert services.stop_service(workflow_id)["running"] is False
     with pytest.raises(RuntimeError, match="not running"):
         services.run_step(workflow_id, "Greeter", "")
+
+
+def test_http_rejection_preserves_structured_findings(monkeypatch: pytest.MonkeyPatch) -> None:
+    def reject(request, timeout):
+        raise urllib.error.HTTPError(
+            "http://127.0.0.1:1/api/run-step", 422, "Unprocessable Entity", None,
+            io.BytesIO(b'{"findings": [{"rule_id": "action_id_mismatch"}], "message": "stale id"}'),
+        )
+
+    monkeypatch.setattr("flowx_core.service.manager.urllib.request.urlopen", reject)
+    with pytest.raises(ActionRejected) as caught:
+        _http("http://127.0.0.1:1/api/run-step", {"stepId": "Video"}, 1.0)
+    assert caught.value.status_code == 422
+    assert caught.value.findings == [{"rule_id": "action_id_mismatch"}]
+
+
+def test_run_step_reports_rejected_action_findings(stack, monkeypatch: pytest.MonkeyPatch) -> None:
+    builder, services = stack
+    workflow_id = build(builder)
+    services.run_service(workflow_id)
+
+    monkeypatch.setattr(
+        "flowx_core.service.manager._http",
+        lambda *args: 'data: {"type": "RUN_STARTED", "runId": "run-action"}\n'
+        'data: {"type": "RUN_FINISHED", "result": {"ok": false, "stepId": "Greeter", "replayed": true}}\n',
+    )
+    failed = services.run_step(workflow_id, "Greeter", "")
+    assert failed["status"] == "failed"
+    assert failed["run_id"] == "run-action"
+    assert failed["replayed"] is True
+
+    def reject(url, payload, timeout):
+        raise ActionRejected(422, {"findings": [{"rule_id": "action_id_mismatch"}]})
+
+    monkeypatch.setattr("flowx_core.service.manager._http", reject)
+    monkeypatch.setattr(
+        services, "get_run",
+        lambda workflow_id, run_id="latest": {"run_id": "run-action", "awaiting": {"stepId": "Greeter"}},
+    )
+    reply = services.run_step(workflow_id, "Greeter", {"action_id": "act_stale"})
+    assert reply["status"] == "input_required"
+    assert reply["awaiting"] == {"stepId": "Greeter"}
+    assert reply["run_id"] == "run-action"
+    assert reply["findings"] == [{"rule_id": "action_id_mismatch"}]
 
 
 def test_service_requires_a_built_entrypoint_and_safe_run_ids(stack) -> None:

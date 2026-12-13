@@ -4,7 +4,8 @@ Modified: explicit subclass wait gates for the pooled AG-UI runtime.
 Modified: bytes-only file processing, explicit persistence, and undecorated fresh node construction.
 Modified 2026-11-02: clarify runtime variable types and metadata dictionary access.
 Modified 2026-11-23: add node-editing baseline guidance and prohibit direct edits to FlowX-owned workflow files.
-Modified 2026-11-25: update WorkflowFileNode contract from single file_bytes to files: dict[str, bytes]. -->
+Modified 2026-11-25: update WorkflowFileNode contract from single file_bytes to files: dict[str, bytes].
+Modified 2026-12-11: add the shared host ACTION protocol for external capabilities. -->
 # Node contract
 
 You write one workflow node: a Python module that defines one `WorkflowStepNode` or `WorkflowFileNode` subclass. Submit it as the `code` artifact, together with its pytest module as the `test` artifact (see the test contract). Keep the code runnable with real logic inside the preferred subclass hook declared by the selected base-node reference in `meta.node_reference`.
@@ -39,6 +40,105 @@ Guidelines:
 - Treat `decorator-marked subclass implementation hooks` from the selected base-node reference as the preferred methods a subclass should implement or customize.
 - Do not override other inherited methods unless the selected base-node contract or the explicit requirement requires it.
 - `INPUT_REQUIRED` is metadata only. Required direct input needs `__init__` calling `super().__init__()` and `self.setWaitFunc(self.wait_function)`. Define the non-blocking callback in the subclass, obtain `self.get_workflow_param()` after attachment, and access inputs/state under `param.condition`. Return `True` if `param.can_run(self.STEP_ID, self.DEPENDENCIES)` is false so failed dependencies cannot strand gates; otherwise report `awaiting_input`/`running` and return readiness. Automatic nodes install no gate.
+
+Host actions (`ACTION`):
+When the step needs an external capability (a host tool, host reasoning, a user action, or an external system), declare `ACTION` instead of describing the call in `PROMPT`. FlowX validates the declaration; the engine binds and executes it.
+
+### Declaration (class constant `ACTION`, a literal dict)
+
+```python
+ACTION = {
+    "schema_version": 1,
+    "source": "host_tool",          # host_tool | host_reasoning | user | external_system
+    "capability": "toonflow",
+    "tool": "flowxGenerateVideo",
+    "arguments": {
+        "prompt": {"$ref": "step.ShotPrompt.derived.prompt"},
+        "outputDirectory": {"$literal": "comic/shots"},
+    },
+    "response": { ...narrow dialect... },
+    "policy": {"max_attempts": 3, "accepts_progress": True, "expires_after_seconds": 3600},
+    "presentation": {"title": "Shot 003 video"},
+}
+```
+
+`arguments` reference grammar — only these forms are legal:
+
+| Form | Meaning |
+|---|---|
+| `{"$literal": <json>}` | constant |
+| `{"$ref": "input.<field>"}` | the step's declared `inputs_format` field |
+| `{"$ref": "step.<id>.derived.<key>"}` | an upstream step's `StepRunOutput.derived` key |
+| `{"$ref": "run.id"}` / `"workflow.id"` / `"workflow.version"` / `"session.id"` | run context |
+
+Expressions, environment lookups, file reads, and function calls are forbidden.
+
+`response` uses a narrow dialect: `type` (`object|array|string|number|integer|boolean|null`),
+`required`, `properties`, `items`, `enum`, `minItems`, `maxItems`, `pattern`, `oneOf`.
+`{"$artifact": true}` expands to the built-in `ARTIFACT_REF_SCHEMA`.
+
+### Bound instance (appears in events only; never written back to `StepMeta`)
+
+```json
+{
+  "schema_version": 1,
+  "action_id": "act_9f2c1a...",
+  "attempt": 1,
+  "source": "host_tool",
+  "capability": "toonflow",
+  "tool": "flowxGenerateVideo",
+  "arguments": { "...bound values..." },
+  "response": { "...unchanged..." },
+  "policy": { "...unchanged..." },
+  "issued_at": "2026-12-11T09:00:00Z",
+  "expires_at": "2026-12-11T10:00:00Z",
+  "findings": []
+}
+```
+
+### `action_id`
+
+```python
+def action_id_for(step_id: str, request_id: str, attempt: int, schema_version: int = 1) -> str:
+    raw = f"{schema_version}|{request_id}|{step_id}|{attempt}".encode()
+    return "act_" + hashlib.sha256(raw).hexdigest()[:24]
+```
+
+`request_id` is the engine run identity; no new identifier is introduced. A new
+run, a new attempt, or a protocol-version bump all produce a new id; replaying
+within the same attempt does not.
+
+### Submission disposition
+
+| disposition | Condition | Engine action |
+|---|---|---|
+| `stored` | no `ACTION` declared, or terminal with a passing submission | write `inputs`, state → `running` |
+| `absorbed` | `ACTION` declared and `status ∈ {queued, running, unknown}` | record progress only; do not write `inputs`, do not burn an attempt |
+| `rejected` | `action_id` mismatch, or terminal but schema/artifact shape fails | record findings, `attempt += 1`, stay `awaiting_input` |
+| `exhausted` | `attempt > policy.max_attempts` | `param.fail(step_id, ...)` |
+| `replayed` | same `action_id` + same payload digest + already accepted | return the stored verdict, do not re-run |
+
+Terminal statuses are exactly `{completed, failed, cancelled}`. `unknown` is
+non-terminal and additionally returns `resolution_required: true`; automatic
+retry is forbidden.
+
+### Submission envelope
+
+Every terminal or progress submission is a mapping:
+
+```json
+{"action_id": "act_...", "status": "completed | failed | cancelled | queued | running | unknown", "...": "declared response fields"}
+```
+
+A submission that is not a mapping, or has no `action_id`, is `rejected`.
+
+### Authoring rules
+
+- `ACTION` must be a literal dict that `ast.literal_eval` can read, because `describe_workflow` never imports node code.
+- `arguments` may only use `$literal` / `$ref`; no expressions, environment reads, absolute paths, or secret literals.
+- `response` may only use the narrow dialect fields.
+- `policy.max_attempts` defaults to 3; `accepts_progress` defaults to true.
+- When the step needs an external capability, declare `ACTION` instead of describing it in `PROMPT`.
 - Pooled nodes are reused; keep request state in `session_state`/`WorkflowParam`, not persistent instance fields.
 - Import only the selected workflow base class from `ag_ui_workflow.nodes` and `StepRunOutput` from `ag_ui_workflow.workflow_types`, plus any actually used helpers.
 - Generate ordinary undecorated subclasses. The runtime uses per-`STEP_ID` class maps to construct fresh nodes; neither `@register_class` nor `clone(self) -> self` is required. Existing optional legacy decorators or clone methods may remain.

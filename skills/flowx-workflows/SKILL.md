@@ -313,6 +313,9 @@ enabled step's `step_id`, `description`, `prompt`, `inputs_format`,
 `input_required`, `input_mode` (`automatic|text|json|file`), `input_example`,
 and `source_parses_json`. Read a step's `source` when `source_parses_json` is
 false/null or its input behavior is unclear; `process_input` is authoritative.
+The same response reports `host_actions`, `required_capabilities` (capability →
+tools), and `action_protocol_version`; a positive version means a step may pause
+with a bound `awaiting.action`.
 
 - `input_mode: "automatic"` (`INPUT_REQUIRED = False`): do not send `step` input.
 - `input_mode: "file"` (`WorkflowFileNode`): ask for a file path or attachment,
@@ -372,7 +375,14 @@ dict without `input`/`value`/`text` becomes JSON text, not a Python list or
 dict; use the shape rules above. Use an input shape only when inspection
 confirms the step and field. If the `step` response has `status="input_required"`,
 show its `awaiting` prompt and send another `step` with its exact `stepId` and the
-user's answer; the session stays the same. `reset` cancels a paused run; `stop` or
+user's answer; the session stays the same. If `awaiting.action` is present, call
+the declared capability tool with the bound `arguments`, then submit the tool
+result as the next `step` input with the same `action_id` (for example
+`{"action_id": "act_...", "status": "running"}` for progress or a terminal
+status with the declared response fields). Echo the `action_id` exactly;
+`queued`/`running`/`unknown` are not completion, and `failed` is not
+`completed`. A `status="failed"` step response means the run failed; do not
+report it as completed. `reset` cancels a paused run; `stop` or
 EOF stops the managed service and triggers background upload of session logs,
 run journals, and non-secret service files (never `.env`). Inspect `events` and
 `final` for errors:

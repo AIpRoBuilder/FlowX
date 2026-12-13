@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: verify workflow integrity and re-render derived service package from the verified snapshot before launch.
 # Modified 2026-12-07: chain the readiness timeout to its underlying connection error.
+# Modified 2026-12-11: surface action submission rejections and bound actions from run_step.
 """Run, drive and inspect the services FlowX built."""
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Mapping
 from pathlib import Path
 from threading import RLock
 from typing import IO, Any
@@ -29,6 +31,23 @@ from flowx_core.tools.agent_builder_tools import select_python_command
 _SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
+class ActionRejected(RuntimeError):
+    """A 422/409 submission rejection carrying the engine's structured detail."""
+
+    def __init__(self, status_code: int, detail: Any) -> None:
+        self.status_code = status_code
+        self.detail = detail
+        super().__init__(f"{status_code}: {detail}")
+
+    @property
+    def findings(self) -> list[Any]:
+        if isinstance(self.detail, Mapping):
+            findings = self.detail.get("findings")
+            if isinstance(findings, list):
+                return findings
+        return [self.detail] if self.detail else []
+
+
 def _http(url: str, payload: dict[str, Any], timeout: float) -> str:
     """POST JSON and return the body (SSE text for ``/api/run-step``)."""
     request = urllib.request.Request(
@@ -39,7 +58,13 @@ def _http(url: str, payload: dict[str, Any], timeout: float) -> str:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:  # keep the 404/422 detail visible to the caller
-        detail = exc.read().decode("utf-8", errors="replace")
+        body = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(body)
+        except ValueError:
+            detail = {"message": body[:500]}
+        if exc.code in {409, 422}:
+            raise ActionRejected(status_code=exc.code, detail=detail) from exc
         raise RuntimeError(f"{exc.code} {exc.reason}: {detail}") from exc
 
 
@@ -212,20 +237,51 @@ class ServiceManager:
     def run_step(
         self, workflow_id: str, step_id: str, input: Any = None, *, session_id: str = "",
         file_path: str | None = None, timeout: float = 1200.0,
+        include_events: bool = True, event_limit: int = 0,
     ) -> dict[str, Any]:
-        """Send one step's input; reports ``input_required`` with the step that waits, or completion."""
+        """Send one step's input.
+
+        ``status`` is ``completed``, ``input_required`` (the run waits on
+        ``awaiting.stepId`` and may carry a bound ``awaiting.action``), or
+        ``failed``. A rejected action submission returns the engine's
+        ``findings`` and stays ``input_required``; ``replayed`` marks a
+        duplicate submission that returned a stored verdict.
+        """
         base_url = self._base_url(workflow_id)
         session = self._session(workflow_id, session_id)
         payload: dict[str, Any] = {"sessionId": session, "stepId": step_id, "input": input}
         if file_path:
             payload["file_path"] = file_path
-        events = _sse_payloads(_http(f"{base_url}/api/run-step", payload, timeout))
-        awaiting = next((event.get("value") for event in events if event.get("name") == "input_required"), None)
-        final = next((event["result"] for event in reversed(events) if isinstance(event.get("result"), dict)), None)
+        try:
+            events = _sse_payloads(_http(f"{base_url}/api/run-step", payload, timeout))
+            rejected: ActionRejected | None = None
+        except ActionRejected as exc:
+            events, rejected = [], exc
+        awaiting = next((e.get("value") for e in events if e.get("name") == "input_required"), None)
+        final = next((e["result"] for e in reversed(events) if isinstance(e.get("result"), dict)), None)
+        run_id = next((str(e.get("runId") or "") for e in events if e.get("type") == "RUN_STARTED"), "")
+        if rejected is not None:
+            try:
+                run = self.get_run(workflow_id)
+            except (FileNotFoundError, ValueError):
+                run = {}
+            awaiting, run_id = run.get("awaiting"), str(run.get("run_id") or "")
+        replayed = bool((final or {}).get("replayed")) or any(
+            isinstance(e.get("value"), Mapping) and e["value"].get("replayed") for e in events
+        )
+        visible = (events[-event_limit:] if event_limit > 0 else events) if include_events else []
+        failed = bool(final and final.get("ok") is False) or (rejected is not None and awaiting is None)
         return {
-            "workflow_id": workflow_id, "session_id": session, "step_id": step_id,
-            "status": "input_required" if awaiting else "completed",
-            "awaiting": awaiting, "final": final, "events": events,
+            "workflow_id": workflow_id,
+            "session_id": session,
+            "run_id": run_id,
+            "step_id": step_id,
+            "status": "failed" if failed else ("input_required" if awaiting else "completed"),
+            "awaiting": awaiting,
+            "replayed": replayed,
+            "findings": rejected.findings if rejected is not None else [],
+            "final": final,
+            "events": visible,
         }
 
     def reset_session(self, workflow_id: str, session_id: str = "") -> dict[str, Any]:
@@ -304,4 +360,4 @@ class ServiceManager:
         return False, "\n\n".join(part for part in (failure, f"run log reported errors:\n{report}" if report else "", text[-6000:]) if part)
 
 
-__all__ = ["ServiceManager"]
+__all__ = ["ActionRejected", "ServiceManager"]

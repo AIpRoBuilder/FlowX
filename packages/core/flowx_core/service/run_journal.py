@@ -4,10 +4,12 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Moved 2026-11-27 from flowx_core/media.py into flowx_core/service/run_journal.py;
 # made DAG-aware so each workflow pass gets its own run_id and clears stale awaiting state.
+# Modified 2026-12-11: preserve bound ACTION payloads, track per-step action state, and redact policy fields.
 """DAG-aware per-pass filesystem run journal under `<workflow_root>/runs/`."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -25,6 +27,32 @@ _TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled"})
 
 def _utc_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _redact_action(action: Any) -> Any:
+    """Replace argument fields named in ``policy.redact`` with their SHA-256 before writing to disk."""
+    if not isinstance(action, Mapping):
+        return action
+    policy, args = action.get("policy"), action.get("arguments")
+    redact = policy.get("redact") if isinstance(policy, Mapping) else None
+    if not (isinstance(redact, (list, tuple)) and redact and isinstance(args, Mapping)):
+        return dict(action)
+    sanitized = {
+        k: hashlib.sha256(json.dumps(v, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        if k in redact else v
+        for k, v in args.items()
+    }
+    return {**action, "arguments": sanitized}
+
+
+def _record_action(snap: _RunSnapshot, step_name: str, action: Any) -> None:
+    if step_name and isinstance(action, Mapping):
+        snap.actions[step_name] = {
+            "action_id": action.get("action_id"),
+            "attempt": action.get("attempt"),
+            "status": snap.actions.get(step_name, {}).get("status", "awaiting"),
+            "updated_at": _utc_iso(),
+        }
 
 
 def _safe_segment(value: str, fallback: str) -> str:
@@ -71,6 +99,7 @@ class _RunSnapshot:
     awaiting: dict[str, Any] | None = None
     error: str | None = None
     nodes: dict[str, dict[str, Any]] = field(default_factory=dict)
+    actions: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -84,6 +113,7 @@ class _RunSnapshot:
             "awaiting": self.awaiting,
             "error": self.error,
             "nodes": self.nodes,
+            "actions": self.actions,
         }
 
 
@@ -186,6 +216,7 @@ class RunJournal:
                     awaiting=raw.get("awaiting") if isinstance(raw.get("awaiting"), dict) else None,
                     error=raw.get("error") if isinstance(raw.get("error"), str) else None,
                     nodes=dict(raw.get("nodes") or {}),
+                    actions=dict(raw.get("actions") or {}),
                 )
                 self._snapshots[safe_id] = snap
                 return snap
@@ -263,6 +294,9 @@ class RunJournal:
     def _flush(self, snap: _RunSnapshot) -> None:
         snap.updated_at = _utc_iso()
         payload = snap.to_dict()
+        awaiting = payload.get("awaiting")
+        if isinstance(awaiting, Mapping) and isinstance(awaiting.get("action"), Mapping):
+            payload["awaiting"] = {**awaiting, "action": _redact_action(awaiting["action"])}
         run_file = self.runs_dir / snap.run_id / "run.json"
         _write_json_atomic(run_file, payload)
         _write_json_atomic(
@@ -286,6 +320,7 @@ class RunJournal:
             if snap.status in {"running", "input_required"}:
                 snap.status = "cancelled"
                 snap.awaiting = None
+                snap.actions.clear()
                 self._flush(snap)
 
     def tee(self, run_id: str, session_id: str, events: Iterator[str]) -> Iterator[str]:
@@ -347,11 +382,8 @@ class RunJournal:
                     val = event["value"]
                     step_name = str(val.get("stepId") or "").strip()
                     snap.status = "input_required"
-                    snap.awaiting = {
-                        "stepId": step_name,
-                        "title": str(val.get("title") or ""),
-                        "prompt": str(val.get("prompt") or ""),
-                    }
+                    snap.awaiting = dict(val)
+                    _record_action(snap, step_name, val.get("action"))
                     if step_name:
                         prev = snap.nodes.get(step_name) or {}
                         snap.nodes[step_name] = {
@@ -387,6 +419,9 @@ class RunJournal:
                                 "title": "",
                                 "prompt": "",
                             }
+                        if isinstance(action := res.get("action"), Mapping):
+                            snap.awaiting["action"] = dict(action)
+                            _record_action(snap, awaiting_step, action)
                     else:
                         snap.status = "completed"
                         snap.awaiting = None

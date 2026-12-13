@@ -106,7 +106,11 @@ def _file_example_source() -> str:
     from flowx_core.builder.contracts import TEXT_DIR
 
     prompt = (TEXT_DIR / "node.md").read_text(encoding="utf-8")
-    return prompt.split("```python\n")[2].split("```", 1)[0]
+    for block in prompt.split("```python\n")[1:]:
+        body = block.split("```", 1)[0]
+        if "class UploadNode" in body:
+            return body
+    raise AssertionError("node.md has no UploadNode example")
 
 
 @pytest.mark.parametrize("obsolete_output_hook", ["", "    def build_step_output(self, saved_files):\n        return saved_files\n"])

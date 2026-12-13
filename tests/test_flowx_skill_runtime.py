@@ -168,7 +168,7 @@ def test_sse_parsing_preserves_error_events_and_last_result_without_claiming_suc
 
     result = runtime._step({"step_id": "s"}, "http://localhost:8000", "session", 1)
 
-    assert result["status"] == "response_received"
+    assert result["status"] == "failed"
     assert result["awaiting"] is None and result["final"] == {"ok": False, "reason": "failed"}
     assert result["events"][0] == {"type": "RUN_ERROR", "message": "node failed"}
     assert len(result["events"]) == 3

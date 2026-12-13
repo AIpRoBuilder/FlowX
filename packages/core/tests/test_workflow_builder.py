@@ -24,6 +24,8 @@ from builder_fixtures import (
     plan_script,
 )
 from flowx_core.builder import BuildInProgress, BuildSettings, WorkflowBuilder, WorkflowFilesModified
+from flowx_core.builder.contracts import CONTRACT_VERSION, node_contract
+from flowx_core.engine_support import action_protocol_version
 
 
 @pytest.fixture
@@ -467,6 +469,34 @@ def test_integrity_blocks_direct_edits_to_plan_nodes_and_snapshots(builder: Work
     assert builder.verify_workflow(workflow_id)["ok"] is True
 
 
+def test_action_node_is_rejected_on_an_engine_without_the_protocol(
+    builder: WorkflowBuilder, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("flowx_core.builder.gates.action_protocol_version", lambda: 0)
+    workflow_id = builder.create_workflow()["workflow_id"]
+    graph = graph_of(("GenerateVideo", []))
+    action_code = node_code("GenerateVideo").replace(
+        "    INPUT_REQUIRED = False\n",
+        "    INPUT_REQUIRED = False\n"
+        '    ACTION = {"schema_version": 1, "source": "host_tool", "capability": "toonflow", '
+        '"tool": "flowxGenerateVideo", "arguments": {}, "response": {"type": "object"}}\n',
+    )
+    script = {
+        **plan_script(graph),
+        "node:GenerateVideo": [{"code": action_code, "test": node_test("GenerateVideo")}],
+    }
+    builder.begin_build(workflow_id, "Generate a shot video")
+    agent = Agent(builder, workflow_id, script)
+    assert agent.step()["accepted"] is True
+    assert agent.step()["accepted"] is True
+
+    rejected = agent.step()
+
+    assert rejected["accepted"] is False
+    assert "node.action_engine_unsupported" in {item["rule_id"] for item in rejected["findings"]}
+    builder.abort_build(workflow_id)
+
+
 def test_describe_workflow_reports_steps_and_input_modes(builder: WorkflowBuilder) -> None:
     workflow_id, _ = build_chain(builder)
 
@@ -479,6 +509,73 @@ def test_describe_workflow_reports_steps_and_input_modes(builder: WorkflowBuilde
     assert described["nodes"][0]["title"] == "Greeter"
     assert described["nodes"][0]["input_mode"] == "automatic"
     assert described["nodes"][0]["version"] == 1
+    assert "action" not in described["nodes"][0]
+    assert described["host_actions"] == []
+    assert described["required_capabilities"] == {}
+    assert described["contract_version"] == CONTRACT_VERSION
+    assert described["action_protocol_version"] == action_protocol_version()
+
+
+def test_node_contract_exposes_the_action_dialect() -> None:
+    contract = node_contract()
+
+    assert contract["version"] == CONTRACT_VERSION
+    assert contract["action_spec"]["required"] == [
+        "schema_version", "source", "capability", "tool", "arguments", "response",
+    ]
+    assert contract["action_spec"]["properties"]["schema_version"] == {"const": 1}
+
+
+def test_describe_workflow_reports_host_actions(builder: WorkflowBuilder, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("flowx_core.builder.gates.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("flowx_core.auditor.node_auditor.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("flowx_core.builder.describe.action_protocol_version", lambda: 1)
+    workflow_id = builder.create_workflow()["workflow_id"]
+    graph = graph_of(("ShotPrompt", []), ("GenerateVideo", ["ShotPrompt"]))
+    action = {
+        "schema_version": 1,
+        "source": "host_tool",
+        "capability": "toonflow",
+        "tool": "flowxGenerateVideo",
+        "arguments": {
+            "prompt": {"$ref": "step.ShotPrompt.derived.value"},
+            "outputDirectory": {"$literal": "comic/shots"},
+        },
+        "response": {
+            "type": "object", "required": ["status"],
+            "properties": {"status": {"enum": ["completed", "failed"]}},
+        },
+        "policy": {"max_attempts": 2},
+    }
+    code = node_code("GenerateVideo", ["ShotPrompt"]).replace(
+        "    INPUT_REQUIRED = False\n",
+        f"    INPUT_REQUIRED = False\n    ACTION = {action!r}\n",
+    )
+    script = {
+        **plan_script(graph),
+        "node:ShotPrompt": [good("ShotPrompt")],
+        "node:GenerateVideo": [{"code": code, "test": node_test("GenerateVideo", ["ShotPrompt"])}],
+    }
+    builder.begin_build(workflow_id, "Generate a shot video")
+    Agent(builder, workflow_id, script).run()
+    assert builder.get_build_state(workflow_id)["status"] == "completed"
+
+    described = builder.describe_workflow(workflow_id)
+
+    action_node = described["nodes"][1]
+    assert action_node["action"] == {
+        "source": "host_tool", "capability": "toonflow", "tool": "flowxGenerateVideo",
+        "policy": {"max_attempts": 2},
+    }
+    assert described["host_actions"] == [{
+        "step_id": "GenerateVideo", "source": "host_tool", "capability": "toonflow",
+        "tool": "flowxGenerateVideo", "attempts": 2,
+    }]
+    assert described["required_capabilities"] == {"toonflow": {"tools": ["flowxGenerateVideo"]}}
+    assert described["action_protocol_version"] == 1
+    main = Path(builder.artifacts(workflow_id)["main_entrypoint"]["path"]).read_text(encoding="utf-8")
+    assert '"action": _meta_field(meta, "action")' in main
+    assert "ACTION_PROTOCOL_VERSION" in main
 
 
 def test_describe_workflow_marks_multi_field_input_as_json(builder: WorkflowBuilder) -> None:

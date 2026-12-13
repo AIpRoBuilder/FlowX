@@ -646,11 +646,12 @@ Treat `<workspace>/workflows/**` as FlowX-owned and read-only except for `servic
 
 ### `ag_ui_workflow` runtime compatibility
 
-FlowX targets the request-scoped `ag_ui_workflow` API, verified against upstream revision `27a8b4f` (2026-11-25), including:
+FlowX targets the request-scoped `ag_ui_workflow` API, verified against tag `v0.2.0` (2026-12-11), including:
 
 - `StepMeta` step-metadata contracts (`STEP_CHAIN`);
 - `WorkflowFileNode.process_input(files, dependency_results, session_state)` with `files: dict[str, bytes]` and single/multi-file HTTP decoding;
-- declarative `inputs_format` metadata merged with `STEP_CHAIN` at `GET /api/steps`, plus input validation on `POST /api/run-step`.
+- declarative `inputs_format` metadata merged with `STEP_CHAIN` at `GET /api/steps`, plus input validation on `POST /api/run-step`;
+- the host `ACTION` protocol (`ACTION_PROTOCOL_VERSION`), with build-time auditing and run-journal preservation in FlowX.
 
 Full contributor contract details are in [docs/RUNTIME.md](docs/RUNTIME.md).
 

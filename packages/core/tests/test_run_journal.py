@@ -34,18 +34,30 @@ def _step_card(step_id: str, *, state: str = "completed", is_final: bool = False
     })
 
 
-def _input_required(step_id: str, prompt: str = "Need input") -> str:
+def _input_required(step_id: str, prompt: str = "Need input", action: dict[str, Any] | None = None) -> str:
+    value: dict[str, Any] = {"stepId": step_id, "title": step_id, "prompt": prompt}
+    if action is not None:
+        value["action"] = action
     return _sse({
         "type": "CUSTOM",
         "name": "input_required",
-        "value": {"stepId": step_id, "title": step_id, "prompt": prompt},
+        "value": value,
     })
 
 
-def _finished(*, ok: bool = True, step_id: str = "", awaiting: str | None = None, is_final: bool = False) -> str:
+def _finished(
+    *,
+    ok: bool = True,
+    step_id: str = "",
+    awaiting: str | None = None,
+    is_final: bool = False,
+    action: dict[str, Any] | None = None,
+) -> str:
     result: dict[str, Any] = {"ok": ok, "stepId": step_id, "isFinal": is_final}
     if awaiting is not None:
         result["awaitingInput"] = awaiting
+    if action is not None:
+        result["action"] = action
     return _sse({"type": "RUN_FINISHED", "result": result})
 
 
@@ -241,6 +253,55 @@ def test_tail_completed_legacy_input_required_snapshot_rotates_without_cancellin
     assert abandoned == ["legacy-run"]
     # Already tail-completed snapshot is not overwritten with "cancelled".
     assert _read_run(tmp_path, "legacy-run")["status"] == "input_required"
+
+
+def test_action_payload_is_journaled_redacted_and_cleared_on_reset(tmp_path: Path) -> None:
+    steps = [{"id": "Video", "dependencies": []}]
+    journal = RunJournal(tmp_path, steps=steps)
+    run_id, _ = journal.resolve_run_id("action-session", "Video")
+    action = {
+        "schema_version": 1,
+        "action_id": "act_test",
+        "attempt": 2,
+        "source": "host_tool",
+        "capability": "toonflow",
+        "tool": "generateVideo",
+        "arguments": {"prompt": "shot 3", "apiKey": "sk-secret"},
+        "response": {},
+        "policy": {"max_attempts": 3, "redact": ["apiKey"]},
+    }
+    list(journal.tee(run_id, "action-session", iter([
+        _input_required("Video", action={**action, "attempt": 1}),
+        _input_required("Video", action=action),
+    ])))
+
+    snap = _read_run(tmp_path, run_id)
+    assert snap["status"] == "input_required"
+    assert snap["awaiting"]["action"]["action_id"] == "act_test"
+    assert snap["actions"]["Video"]["action_id"] == "act_test"
+    assert snap["actions"]["Video"]["attempt"] == 2
+    assert snap["actions"]["Video"]["status"] == "awaiting"
+    redacted = snap["awaiting"]["action"]["arguments"]["apiKey"]
+    assert redacted != "sk-secret" and len(redacted) == 64
+
+    journal.mark_cancelled(run_id)
+    reset = _read_run(tmp_path, run_id)
+    assert reset["status"] == "cancelled" and reset["awaiting"] is None
+    assert reset["actions"] == {}
+
+
+def test_run_finished_fallback_keeps_the_action_field(tmp_path: Path) -> None:
+    steps = [{"id": "Video", "dependencies": []}]
+    journal = RunJournal(tmp_path, steps=steps)
+    run_id, _ = journal.resolve_run_id("fallback-session", "Video")
+    action = {"schema_version": 1, "action_id": "act_fallback", "attempt": 1, "arguments": {}, "policy": {}}
+    list(journal.tee(run_id, "fallback-session", iter([
+        _finished(ok=True, awaiting="Video", action=action),
+    ])))
+
+    snap = _read_run(tmp_path, run_id)
+    assert snap["awaiting"]["action"]["action_id"] == "act_fallback"
+    assert snap["actions"]["Video"]["action_id"] == "act_fallback"
 
 
 def test_bind_session_run_uses_reset_run_id_and_clears_awaiting_on_error(tmp_path: Path) -> None:

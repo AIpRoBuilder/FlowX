@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: add graph.edit_noop and builder.integrity rules.
 # Modified 2026-12-07: modernize collection imports.
+# Modified 2026-12-11: add the node.action_* rules for the host ACTION protocol.
 """Structured audit findings and the rule catalog shared by contracts and auditors."""
 
 from __future__ import annotations
@@ -115,6 +116,24 @@ CATALOG: dict[str, Rule] = _rules(
     Rule("node.dependency_results_derived_key_invalid",
          "Read upstream values only through keys the dependency returns in `derived`.",
          "Use a key listed in `context.ancestors[*].derived_keys`."),
+    Rule("node.action_template_invalid",
+         "`ACTION` must be one literal dict with `schema_version: 1`, `source`, and `response`.",
+         "Write ACTION as an `ast.literal_eval`-readable dict; see the action protocol in the node contract."),
+    Rule("node.action_ref_invalid",
+         "ACTION arguments may only use `$literal` / `$ref`, and referenced inputs or derived keys must exist.",
+         "Reference a declared input field, an ancestor `derived` key, or a run-context id."),
+    Rule("node.action_secret_literal",
+         "ACTION arguments must not contain credentials, tokens, or secrets.",
+         "Reference an input field instead of embedding a secret literal."),
+    Rule("node.action_path_invalid",
+         "ACTION output paths must be relative and must not contain `..`.",
+         "Use a relative workspace path such as `comic/shots`."),
+    Rule("node.action_response_invalid",
+         "ACTION `response` may only use the narrow dialect keywords.",
+         "Remove JSON Schema keywords outside type/required/properties/items/enum/minItems/maxItems/pattern/oneOf."),
+    Rule("node.action_engine_unsupported",
+         "The installed ag_ui_workflow does not export ACTION_PROTOCOL_VERSION.",
+         "Upgrade ag_ui_workflow to >= 0.2.0 or remove ACTION from the node."),
     Rule("node.meta_node_kind_requires_matching_base_class",
          "The base class must match the node's meta_node_kind.", "Subclass the class named by `meta`."),
     Rule("node.workflow_file_node_process_input_missing",

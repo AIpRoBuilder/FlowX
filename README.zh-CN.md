@@ -646,11 +646,12 @@ flowchart LR
 
 ### `ag_ui_workflow` 运行时兼容性
 
-FlowX 面向请求作用域的 `ag_ui_workflow` API，已针对上游修订 `27a8b4f`（2026-11-25）验证，包括：
+FlowX 面向请求作用域的 `ag_ui_workflow` API，已针对标签 `v0.2.0`（2026-12-11）验证，包括：
 
 - `StepMeta` 步骤元数据契约（`STEP_CHAIN`）；
 - `WorkflowFileNode.process_input(files, dependency_results, session_state)`，接收 `files: dict[str, bytes]` 并支持单/多文件 HTTP 解码；
-- 声明式 `inputs_format` 元数据（在 `GET /api/steps` 中与 `STEP_CHAIN` 合并）以及 `POST /api/run-step` 的输入校验。
+- 声明式 `inputs_format` 元数据（在 `GET /api/steps` 中与 `STEP_CHAIN` 合并）以及 `POST /api/run-step` 的输入校验；
+- 宿主 `ACTION` 协议（`ACTION_PROTOCOL_VERSION`），FlowX 在构建期审计并在运行日志中保留绑定动作。
 
 面向贡献者的完整契约细节见 [docs/RUNTIME.md](docs/RUNTIME.md)。
 

@@ -354,11 +354,20 @@ def create_server() -> Any:
         session_id: str = "",
         file_path: str | None = None,
         timeout: float = 1200.0,
+        include_events: bool = True,
+        event_limit: int = 0,
     ) -> str:
-        """Send one step's input to the running service; reports `input_required` with the waiting step
-        (`awaiting`: stepId, title, prompt) or completion. Resume with that step id and the answer."""
+        """Send one step's input to the running service.
+
+        `status` is `completed`, `input_required`, or `failed`. When
+        `awaiting.action` is present, call the declared tool and submit
+        `{action_id, status, ...response fields}`; a non-terminal progress status
+        is not completion, and `failed` is not `completed`. `include_events=false`
+        or `event_limit` keeps large `step_card` payloads out of the response.
+        """
         return await _call("run_step", lambda: _get_client().run_step(
             workflow_id, step_id, input, session_id=session_id, file_path=file_path, timeout=timeout,
+            include_events=include_events, event_limit=event_limit,
         ))
 
     @flowx_mcp.tool()

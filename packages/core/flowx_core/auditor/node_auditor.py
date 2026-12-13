@@ -7,12 +7,15 @@ Modified: fixed automatic-stage metadata and explicit scoped instance initializa
 from __future__ import annotations
 
 import ast
+import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from flowx_core.architect.graph import Graph, NodeMeta
 from flowx_core.auditor.base_auditor import BaseAuditor
 from flowx_core.auditor.data import RuleViolation
+from flowx_core.engine_support import action_protocol_version
 from flowx_core.tools._node_settings import apply_node_settings
 from flowx_core.tools.file_tools import compile_node_file_and_get_derived_keys
 from flowx_core.tools.workflow_node_reference import (
@@ -23,6 +26,14 @@ from flowx_core.tools.workflow_node_reference import (
 WORKFLOW_NODE_BASE_NAMES = {
     "WorkflowStepNode",
     "WorkflowFileNode",
+}
+
+_ACTION_SOURCES = {"host_tool", "host_reasoning", "user", "external_system"}
+_ACTION_CONTEXT_REFS = {"run.id", "workflow.id", "workflow.version", "session.id"}
+_ACTION_SECRET_KEY = re.compile(r"api[_-]?key|token|secret|authorization|password|cookie", re.IGNORECASE)
+_ACTION_SECRET_VALUE = re.compile(r"(?:^|\s)sk-|\bBearer\s", re.IGNORECASE)
+_ACTION_RESPONSE_KEYS = {
+    "type", "required", "properties", "items", "enum", "minItems", "maxItems", "pattern", "oneOf", "$artifact",
 }
 
 
@@ -130,6 +141,7 @@ class NodeAuditor(BaseAuditor):
             self._check_no_unused_local_variables(cls, violations)
             # self._check_dataclass_is_gparam(cls, violations, subclass_names)
             self._check_no_try_imports(tree, violations)  # New check for try imports
+            self._audit_action_template(cls, path, violations, node_meta)
 
         return len(violations) == 0, violations
 
@@ -1057,6 +1069,143 @@ class NodeAuditor(BaseAuditor):
             derived_keys = compile_node_file_and_get_derived_keys(str(dep_file))
             result[dep_name] = set(derived_keys)
         return result
+
+    # -- host ACTION protocol ---------------------------------------------------------------
+    def _audit_action_template(
+        self,
+        cls: ast.ClassDef,
+        node_file_path: Path,
+        violations: list[RuleViolation],
+        node_meta: NodeMeta | None,
+    ) -> None:
+        """Validate a class-level ACTION declaration against the shared host protocol."""
+        if not self._is_node_class(cls):
+            return
+        stmt = next(
+            (
+                s for s in cls.body if isinstance(s, (ast.Assign, ast.AnnAssign))
+                and any(
+                    isinstance(t, ast.Name) and t.id == "ACTION"
+                    for t in (s.targets if isinstance(s, ast.Assign) else [s.target])
+                )
+            ),
+            None,
+        )
+        if stmt is None:
+            return
+        lineno = stmt.lineno or cls.lineno
+
+        def fail(rule: str, detail: str) -> None:
+            violations.append(RuleViolation(class_name=cls.name, rule=rule, detail=detail, lineno=lineno))
+
+        try:
+            action = ast.literal_eval(stmt.value) if stmt.value is not None else None
+        except (ValueError, SyntaxError):
+            action = None
+        if not isinstance(action, Mapping) or not action:
+            fail("action_template_invalid", "ACTION must be a non-empty literal dict readable by ast.literal_eval.")
+            return
+        if action.get("schema_version") != 1:
+            fail("action_template_invalid", f"Unknown ACTION schema_version {action.get('schema_version')!r}; expected 1.")
+        if action.get("source") not in _ACTION_SOURCES:
+            fail("action_template_invalid", f"ACTION source must be one of {sorted(_ACTION_SOURCES)}, got {action.get('source')!r}.")
+        response = action.get("response")
+        if not isinstance(response, Mapping):
+            fail("action_template_invalid", "ACTION requires a literal `response` mapping.")
+        arguments = action.get("arguments", {})
+        if not isinstance(arguments, Mapping):
+            fail("action_template_invalid", "ACTION `arguments` must be a mapping.")
+        else:
+            self._audit_action_arguments(cls, node_file_path, arguments, node_meta, violations, fail)
+        if isinstance(response, Mapping):
+            self._audit_action_response(response, "response", fail)
+        if action_protocol_version() < 1:
+            fail("action_engine_unsupported", "The installed ag_ui_workflow does not export ACTION_PROTOCOL_VERSION.")
+
+    def _audit_action_arguments(
+        self,
+        cls: ast.ClassDef,
+        node_file_path: Path,
+        arguments: Mapping[str, Any],
+        node_meta: NodeMeta | None,
+        violations: list[RuleViolation],
+        fail: Any,
+    ) -> None:
+        dependencies, _ = self._get_class_dependencies(cls)
+        inputs_format = node_meta.inputs_format if node_meta and isinstance(node_meta.inputs_format, Mapping) else {}
+        derived_map: dict[str, set[str] | None] | None = None
+
+        def valid_ref(ref: str) -> bool:
+            nonlocal derived_map
+            ref = ref.strip()
+            if ref in _ACTION_CONTEXT_REFS:
+                return True
+            if ref.startswith("input."):
+                return ref[6:].strip() in inputs_format
+            parts = ref.split(".")
+            if len(parts) == 4 and parts[0] == "step" and parts[2] == "derived":
+                step_id, derived_key = parts[1].strip(), parts[3].strip()
+                if step_id in dependencies and derived_key:
+                    if derived_map is None:
+                        derived_map = self._load_dependency_derived_keys_map(
+                            node_file_path=node_file_path, dependency_names=dependencies,
+                            violations=violations, class_name=cls.name,
+                        )
+                    allowed = derived_map.get(step_id)
+                    return allowed is None or derived_key in allowed
+            return False
+
+        def walk_literal(key: str, value: Any) -> None:
+            if isinstance(value, str):
+                if _ACTION_SECRET_VALUE.search(value):
+                    fail("action_secret_literal", f"ACTION argument {key!r} embeds a credential literal.")
+                leaf = key.rsplit(".", 1)[-1]
+                if leaf in {"outputDirectory", "path"} or leaf.endswith("_path"):
+                    path = Path(value)
+                    if path.is_absolute() or ".." in path.parts:
+                        fail("action_path_invalid", f"ACTION argument {key!r} must be a relative path without '..', got {value!r}.")
+            elif isinstance(value, Mapping):
+                for child_key, child in value.items():
+                    if _ACTION_SECRET_KEY.search(str(child_key)):
+                        fail("action_secret_literal", f"ACTION argument {key!r} contains credential field {child_key!r}.")
+                    walk_literal(f"{key}.{child_key}", child)
+            elif isinstance(value, (list, tuple)):
+                for index, child in enumerate(value):
+                    walk_literal(f"{key}[{index}]", child)
+
+        for raw_key, spec in arguments.items():
+            key = str(raw_key)
+            if _ACTION_SECRET_KEY.search(key):
+                fail("action_secret_literal", f"ACTION argument {key!r} looks like a credential; reference an input field instead.")
+            if not isinstance(spec, Mapping) or len(spec) != 1 or not ({"$literal", "$ref"} & spec.keys()):
+                fail("action_ref_invalid", f"ACTION argument {key!r} must be exactly one of $literal or $ref.")
+            elif "$literal" in spec:
+                walk_literal(key, spec["$literal"])
+            elif not isinstance(spec["$ref"], str) or not valid_ref(spec["$ref"]):
+                fail("action_ref_invalid", f"ACTION argument {key!r} has an invalid $ref {spec['$ref']!r}.")
+
+    def _audit_action_response(self, schema: Any, path: str, fail: Any) -> None:
+        if not isinstance(schema, Mapping):
+            fail("action_response_invalid", f"ACTION {path} must be a schema object.")
+            return
+        if unknown := sorted(set(schema) - _ACTION_RESPONSE_KEYS):
+            fail("action_response_invalid", f"ACTION {path} uses keywords outside the narrow dialect: {unknown}.")
+        if "properties" in schema:
+            props = schema["properties"]
+            if not isinstance(props, Mapping):
+                fail("action_response_invalid", f"ACTION {path}.properties must be a mapping.")
+            else:
+                for name, sub in props.items():
+                    self._audit_action_response(sub, f"{path}.properties.{name}", fail)
+        if "items" in schema:
+            self._audit_action_response(schema["items"], f"{path}.items", fail)
+        if "oneOf" in schema:
+            one_of = schema["oneOf"]
+            if not isinstance(one_of, list):
+                fail("action_response_invalid", f"ACTION {path}.oneOf must be a list.")
+            else:
+                for idx, sub in enumerate(one_of):
+                    self._audit_action_response(sub, f"{path}.oneOf[{idx}]", fail)
 
     def _check_session_state_reads_use_ancestor_keys(
         self,

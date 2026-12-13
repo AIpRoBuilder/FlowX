@@ -1,6 +1,7 @@
 # Modified 2026-11-22: drop the openai dependency; FlowX no longer calls an LLM and the host coding agent writes
 # the workflow artifacts.
 # Modified 2026-12-09: declare the media image dependency and isolate an upstream deprecation in tests.
+# Modified 2026-12-11: pin ag_ui_workflow v0.2.0 for the ACTION protocol.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -14,7 +15,7 @@ license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 keywords = ["mcp", "mcp-server", "model-context-protocol", "ai-agents", "agent-workflow", "workflow-generation", "a2a", "fastapi"]
 dependencies = [
-    "ag-ui-workflow @ git+https://github.com/AIpRoBuilder/ag_ui_worflow.git",
+    "ag-ui-workflow @ git+https://github.com/AIpRoBuilder/ag_ui_worflow.git@v0.2.0",
     "fastapi>=0.110",
     "mcp>=1.2.0",
     "Pillow>=9.1",

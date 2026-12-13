@@ -53,6 +53,7 @@ from flowx_core.builder.verify import (
     parse_graph,
     stage_node,
 )
+from flowx_core.engine_support import action_protocol_version, declares_action
 from flowx_core.tools.artifact_tools import fingerprint_json, node_source_artifact, text_digest
 
 RUN_KEY = "flowx.builder.run"
@@ -717,6 +718,12 @@ class NodeGate(AgentGate):
         ]
         if bad:
             return Verdict(False, bad)
+        if action_protocol_version() < 1 and declares_action(str(artifacts.get("code") or "")):
+            return Verdict(False, [finding(
+                "node.action_engine_unsupported",
+                f"{name} declares ACTION, but the installed ag_ui_workflow does not export ACTION_PROTOCOL_VERSION.",
+                file=f"{name}.py",
+            )])
         gate.texts.update({slot: value for slot, value in artifacts.items()})
         graph = ctx.graph()
         directory = ctx.scratch / "nodes" / name

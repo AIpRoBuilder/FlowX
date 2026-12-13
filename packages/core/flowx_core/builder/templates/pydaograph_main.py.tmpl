@@ -6,6 +6,7 @@
 # Modified 2026-11-25: decode single or multiple HTTP file uploads into dict[str, bytes] for WorkflowFileNode.
 # Modified 2026-11-26: expose GET /api/steps and validate declared inputs_format on run-step.
 # Modified 2026-11-27: use DAG-aware flowx_core.service.run_journal.RunJournal to rotate run IDs per workflow pass.
+# Modified 2026-12-11: expose the bound ACTION on GET /api/steps and fail fast on an engine without the protocol.
 from __future__ import annotations
 
 import base64
@@ -28,6 +29,7 @@ from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import ag_ui_workflow
 from ag_ui_workflow import StepMeta, WorkflowEngine, WorkflowPipelinePool
 from flowx_core.service.run_journal import RunJournal
 
@@ -116,6 +118,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Native pipelines must not be repeatedly created/destroyed in one process.
     if PIPELINE_POOL is not None:
         raise RuntimeError("Workflow lifespan can only be started once per process")
+    if any(_meta_field(meta, "action") for meta in STEP_CHAIN) and int(getattr(ag_ui_workflow, "ACTION_PROTOCOL_VERSION", 0) or 0) < 1:
+        raise RuntimeError("Workflow steps declare ACTION, requiring ag_ui_workflow >= 0.2.0 (ACTION_PROTOCOL_VERSION).")
     workflow_config = json.loads(PIPELINE_JSON_PATH.read_text(encoding="utf-8"))
     if not isinstance(workflow_config, dict):
         raise ValueError("Workflow config must be a JSON object")
@@ -366,6 +370,7 @@ def list_steps() -> dict[str, Any]:
             "dependencies": list(_meta_field(meta, "dependencies", []) or []),
             "input_required": bool(_meta_field(meta, "inputRequired", False)),
             "inputs_format": dict(spec.get("inputs_format") or {}),
+            "action": _meta_field(meta, "action"),
         })
     return {"steps": steps}
 

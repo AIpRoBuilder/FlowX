@@ -8,6 +8,7 @@
 # Modified 2026-11-16: note that step events include node cards with media paths.
 # Modified 2026-11-22: use the workflow builder's records and the service manager's run_service.
 # Modified 2026-12-01: stage run prompt/input/service logs and workflow service files for async upload on session exit.
+# Modified 2026-12-11: preserve failed step status, replayed, and bound action guidance in step responses.
 """Run one generated FlowX service and exchange JSON lines over stdin/stdout."""
 
 from __future__ import annotations
@@ -40,9 +41,12 @@ Send one JSON object per stdin line; commands are processed sequentially:
 For step, input and file_path are optional. WorkflowStepNode input is normalized
 text: a dict without input/value/text becomes JSON text; use file_path or a files
 mapping for WorkflowFileNode. Responses are JSON lines: step includes
-session_id, step_id, events, awaiting, status (input_required or response_received),
-and final if an SSE event supplied a result. To resume an input_required step, send
-another step with awaiting.stepId and its answer; the session ID stays the same.
+session_id, step_id, events, awaiting, status (input_required, response_received,
+or failed), and final if an SSE event supplied a result. To resume an
+input_required step, send another step with awaiting.stepId and its answer; when
+awaiting.action is present, call the declared tool and submit
+{action_id, status, ...response fields}; progress is not completion. The session
+ID stays the same.
 Reset returns the service response in reset and retains the session ID for the next
 run. Inspect events and final for failures: a received response does not imply
 workflow success. Step events may include node cards whose media paths are
@@ -212,16 +216,18 @@ def _step(command: dict[str, Any], base_url: str, session_id: str, timeout: floa
         payload["file_path"] = file_path
     events = _sse_payloads(_post(base_url, "/api/run-step", payload, timeout))
     question = next((event for event in events if event.get("name") == "input_required"), None)
+    final_event = next((event for event in reversed(events) if "result" in event), None)
+    final = final_event["result"] if final_event is not None else None
+    failed = isinstance(final, dict) and final.get("ok") is False
     response: dict[str, Any] = {
         "event": "step", "session_id": session_id, "step_id": step_id,
-        "status": "input_required" if question is not None else "response_received",
+        "status": "failed" if failed else ("input_required" if question is not None else "response_received"),
         "awaiting": question.get("value") if question is not None else None,
         "events": events,
     }
-    for event in reversed(events):
-        if "result" in event:
-            response["final"] = event["result"]
-            break
+    if final_event is not None:
+        response["final"] = final
+        response["replayed"] = bool(isinstance(final, dict) and final.get("replayed"))
     return response
 
 

@@ -10,8 +10,10 @@ import ast
 from collections.abc import Mapping
 from typing import Any
 
+from flowx_core.builder.contracts import CONTRACT_VERSION
 from flowx_core.builder.store import WorkflowStore
 from flowx_core.builder.verify import topological_order
+from flowx_core.engine_support import action_protocol_version
 
 _PLACEHOLDERS = {
     "string": "<string>", "number": 0, "integer": 0,
@@ -33,11 +35,14 @@ def _source_info(store: WorkflowStore, name: str, record: Mapping[str, Any] | No
     attrs: dict[str, Any] = {}
     parses_json: bool | None = None
     for stmt in node_class.body:
-        if isinstance(stmt, (ast.Assign, ast.AnnAssign)) and isinstance(stmt.value, ast.Constant):
-            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
-            for target in targets:
-                if isinstance(target, ast.Name) and target.id in {"TITLE", "PROMPT", "INPUT_REQUIRED"}:
-                    attrs[target.id] = stmt.value.value
+        if isinstance(stmt, (ast.Assign, ast.AnnAssign)) and stmt.value is not None:
+            for target in (stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]):
+                if isinstance(target, ast.Name) and target.id in {"TITLE", "PROMPT", "INPUT_REQUIRED", "ACTION"}:
+                    try:
+                        value = ast.literal_eval(stmt.value)
+                    except (ValueError, SyntaxError):
+                        value = {} if target.id == "ACTION" else None
+                    attrs[target.id] = value if (target.id != "ACTION" or isinstance(value, Mapping)) else {}
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == "process_input":
             parses_json = any(
                 (isinstance(c.func, ast.Attribute) and c.func.attr in {"loads", "literal_eval"})
@@ -49,6 +54,7 @@ def _source_info(store: WorkflowStore, name: str, record: Mapping[str, Any] | No
         "prompt": attrs.get("PROMPT") or "",
         "input_required": attrs.get("INPUT_REQUIRED") if isinstance(attrs.get("INPUT_REQUIRED"), bool) else True,
         "parses_json": parses_json,
+        "action": attrs.get("ACTION") or {},
     }
 
 
@@ -87,6 +93,8 @@ def describe_workflow(store: WorkflowStore) -> dict[str, Any]:
     published = store.latest_workflow()
     main = record.main_entrypoint_path
     nodes: list[dict[str, Any]] = []
+    host_actions: list[dict[str, Any]] = []
+    capabilities: dict[str, set[str]] = {}
     if graph is not None:
         raw_nodes = {n["name"]: n for n in graph.get("nodes", []) if isinstance(n, Mapping) and n.get("name")}
         for name in topological_order(graph):
@@ -104,7 +112,7 @@ def describe_workflow(store: WorkflowStore) -> dict[str, Any]:
             node_record = store.latest_node(name)
             source = _source_info(store, name, node_record)
             input_required, input_mode, input_example, input_note = _input_plan(node, ext["type"].lower(), fields, source)
-            nodes.append({
+            entry = {
                 "step_id": name,
                 "node_id": node_record["node_id"] if node_record else None,
                 "version": int(node_record["version"]) if node_record else 0,
@@ -120,7 +128,19 @@ def describe_workflow(store: WorkflowStore) -> dict[str, Any]:
                 "input_example": input_example,
                 "input_note": input_note,
                 "source_parses_json": source.get("parses_json"),
-            })
+            }
+            if isinstance(action := source.get("action"), Mapping) and action:
+                policy = dict(action["policy"]) if isinstance(action.get("policy"), Mapping) else {}
+                summary = {k: action.get(k) for k in ("source", "capability", "tool")} | {"policy": policy}
+                entry["action"] = summary
+                attempts = policy.get("max_attempts", 3)
+                host_actions.append({
+                    "step_id": name, "source": summary["source"], "capability": summary["capability"],
+                    "tool": summary["tool"], "attempts": attempts if isinstance(attempts, int) and not isinstance(attempts, bool) else 3,
+                })
+                if isinstance(cap := summary["capability"], str) and cap and isinstance(tool := summary["tool"], str) and tool:
+                    capabilities.setdefault(cap, set()).add(tool)
+            nodes.append(entry)
     return {
         "workflow_id": record.workflow_id,
         "workflow_version": int(published["version"]) if published else 0,
@@ -132,6 +152,10 @@ def describe_workflow(store: WorkflowStore) -> dict[str, Any]:
         "description": brief.strip() or (requirement.strip().split("\n\n", 1)[0] if requirement.strip() else ""),
         "errors": dict(record.errors),
         "nodes": nodes,
+        "host_actions": host_actions,
+        "required_capabilities": {cap: {"tools": sorted(tools)} for cap, tools in capabilities.items()},
+        "contract_version": CONTRACT_VERSION,
+        "action_protocol_version": action_protocol_version(),
     }
 
 
