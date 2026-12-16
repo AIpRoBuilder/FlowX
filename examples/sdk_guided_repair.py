@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified 2026-11-22: repair from structured findings; the agent fixes what FlowX reports, no LLM key is needed.
-"""Build a FlowX workflow and repair a rejected node from its findings.
+# Modified 2026-11-22: repair from structured findings; the agent fixes what Utter reports, no LLM key is needed.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+"""Build a Utter workflow and repair a rejected node from its findings.
 
 Setup (from the repository root):
 
@@ -17,7 +18,7 @@ blocked. Here the scripted agent first gets a node wrong on purpose, then repair
 from __future__ import annotations
 
 from _demo_agent import INTENT, node_code, node_test, solve
-from flowx_sdk import FlowXClient
+from utter_sdk import UtterClient
 
 
 def flawed_greeter() -> dict[str, str]:
@@ -29,24 +30,24 @@ def flawed_greeter() -> dict[str, str]:
 
 
 def main() -> None:
-    with FlowXClient() as flowx:
-        workflow_id = flowx.create_workflow()
-        flowx.begin_build(workflow_id, INTENT)
+    with UtterClient() as utter:
+        workflow_id = utter.create_workflow()
+        utter.begin_build(workflow_id, INTENT)
         attempts = 0
-        while flowx.get_build_state(workflow_id)["status"] == "running":
-            task = flowx.get_tasks(workflow_id)[0]
+        while utter.get_build_state(workflow_id)["status"] == "running":
+            task = utter.get_tasks(workflow_id)[0]
             if task["step_id"] == "Greeter" and attempts == 0:
                 artifacts, attempts = flawed_greeter(), 1
             elif task["step_id"] == "Greeter":
                 artifacts = {"code": node_code("Greeter"), "test": node_test("Greeter")}
             else:
                 artifacts = solve(task)
-            response = flowx.submit_task(workflow_id, task["task_id"], artifacts)
+            response = utter.submit_task(workflow_id, task["task_id"], artifacts)
             print(f"{task['task_id']}: accepted={response['accepted']}")
             for finding in response.get("findings", []):
                 print(f"    [{finding['rule_id']}] {finding['message'][:100]!r} -> {finding['remediation']}")
 
-        state = flowx.get_build_state(workflow_id)
+        state = utter.get_build_state(workflow_id)
         print(f"build {state['status']}; nodes: {[(node['step_id'], node['status']) for node in state['nodes']]}")
 
 

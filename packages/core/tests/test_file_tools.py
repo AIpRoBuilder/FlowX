@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from flowx_core.tools.file_tools import parse_json_file
+from utter_core.tools.file_tools import parse_json_file
 
 
 def test_parse_json_file_loads_json_from_its_directory(tmp_path: Path) -> None:

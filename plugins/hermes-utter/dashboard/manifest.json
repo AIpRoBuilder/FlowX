@@ -1,0 +1,15 @@
+{
+  "name": "utter",
+  "label": "Utter",
+  "description": "Read-only workflow graph, run journal, and artifact viewer for a Utter workspace.",
+  "icon": "Activity",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/utter",
+    "position": "after:skills"
+  },
+  "slots": [],
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

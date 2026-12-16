@@ -8,17 +8,18 @@ Modified 2026-10-28: expose the expanded graph as `ExpandedWorkflowEngine` and d
 Modified 2026-10-30: the orchestrator is an `ExpandedWorkflowEngine`; a transit `nodes_stage_exit` step publishes the run.
 Modified 2026-11-01: an initial generation audit failure enters the repair loop; only failing tests use the interactive gate.
 Modified 2026-11-02: correct the audit guard behavior and default repair retry count.
-Modified 2026-11-22: replace the orchestrator documentation. FlowX no longer calls an LLM: a host coding agent writes
+Modified 2026-11-22: replace the orchestrator documentation. Utter no longer calls an LLM: a host coding agent writes
 the artifacts, and the workflow builder is a deterministic pipeline of contracts, audits, tests and versions.
+Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 
-FlowX manages two things.
+Utter manages two things.
 
-- **`WorkflowBuilder`** (`flowx_core.builder`) turns a request into published artifacts. It sends the host agent
+- **`WorkflowBuilder`** (`utter_core.builder`) turns a request into published artifacts. It sends the host agent
   *contract tasks*, checks what comes back with the auditors and pytest, versions what passes, and renders the service
   entrypoint. It never writes code and never calls a model.
-- **`ServiceManager`** (`flowx_core.service`) runs, drives and inspects the services the builder produced.
+- **`ServiceManager`** (`utter_core.service`) runs, drives and inspects the services the builder produced.
 
-`AgentBuilder` (`flowx_core.agent_builder`) owns both for one workspace; `FlowXClient`, the MCP server and the A2A
+`AgentBuilder` (`utter_core.agent_builder`) owns both for one workspace; `UtterClient`, the MCP server and the A2A
 adapter are thin layers over the same two objects.
 
 ## The pipeline
@@ -40,7 +41,7 @@ nodes run (graph read from plan/workflow.json after planning)
 - `graph_gate`: accepts `graph` (workflow.json as an object or text), checked structurally (unique names, dependencies,
   cycles, enabled/disabled consistency) and by `GraphJsonAuditor`.
 - `<Node>__author`: accepts `code` and `test` (and optionally `markdown`). The candidate is staged with the graph and the
-  published upstream nodes, audited by `NodeAuditor`, and its pytest module runs offline (`FLOWX_MEDIA_DRY_RUN=1`, time
+  published upstream nodes, audited by `NodeAuditor`, and its pytest module runs offline (`UTTER_MEDIA_DRY_RUN=1`, time
   limited). Only a candidate that passes both is published as a new immutable node version, immediately.
 - `nodes_exit`: if every node is published or reused, pins the latest node versions as a workflow snapshot.
 - `compile_entrypoint`: copies the snapshot into `service/service_<id>/`, renders `main.py` from the template
@@ -64,7 +65,7 @@ Nodes that already published stay published.
 | `meta` | For nodes, the base-class reference for the node's `meta_node_kind`. |
 | `submit` | The artifact slots: name, path inside the version, required or not. |
 
-Contract text lives next to the code that enforces it (`flowx_core/builder/contract_text`, `findings.py`); there is no
+Contract text lives next to the code that enforces it (`utter_core/builder/contract_text`, `findings.py`); there is no
 copy in the skill. `CONTRACT_VERSION` is stored with every node version.
 
 A finding is `{rule_id, message, file, line, severity, remediation}`. Auditor rule ids are namespaced (`node.`, `graph.`,
@@ -99,7 +100,7 @@ parents, and a scheme marker. On the next `begin_build`:
   files in `context.current`;
 - `target=<node name or node_id>` forces one node (`targeted`), then its descendants follow by the rule above;
 - `target="workflow"` asks for the requirement and graph again; `stages` selects them explicitly;
-- nodes published by an earlier FlowX build (no scheme marker) are reused as they are, never rewritten implicitly.
+- nodes published by an earlier Utter build (no scheme marker) are reused as they are, never rewritten implicitly.
 
 A build that stops early (abort, failure, process exit) keeps every node it published, so the next `begin_build` asks
 only for what is missing. Build state is in memory; a restarted process reports `interrupted` and recovers by
@@ -131,7 +132,7 @@ returns the latest run journal and the service log tail for `begin_build(runtime
 
 The protocol core is the installed engine's `docs/ACTION_PROTOCOL.md`. A node
 declares a literal `ACTION` dict (`schema_version`, `source`, `capability`,
-`tool`, `arguments`, `response`, `policy`, `presentation`); FlowX validates it at
+`tool`, `arguments`, `response`, `policy`, `presentation`); Utter validates it at
 build time and never enriches, executes, or writes bound arguments back into
 `StepMeta`. `describe_workflow` reports per-step `action`, top-level
 `host_actions`, `required_capabilities`, and `action_protocol_version`.

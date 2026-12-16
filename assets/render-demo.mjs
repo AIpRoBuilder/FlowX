@@ -1,5 +1,6 @@
+// Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 /**
- * Render the README's illustrative walkthrough, without running FlowX or an LLM.
+ * Render the README's illustrative walkthrough, without running Utter or an LLM.
  * Requires Node.js 20+, @resvg/resvg-js, FFmpeg, and the Arial font.
  */
 import { spawnSync } from "node:child_process";
@@ -38,15 +39,15 @@ const SCENES = [
     title: "Start with intent. Not a diagram.",
     subtitle: "An agent captures the task in the interface you already use.",
     prompt: ["Build a support-ticket workflow that classifies tickets,", "sets priority, and drafts a reply."],
-    action: "FlowX · Understanding the workflow request",
+    action: "Utter · Understanding the workflow request",
     reply: "I'll turn this task into a workflow you can run and refine.",
   },
   {
     start: 6, end: 13, label: "Generate",
     title: "Generate the process behind the UI.",
-    subtitle: "FlowX turns the request into a graph, node code, and a runnable backend.",
+    subtitle: "Utter turns the request into a graph, node code, and a runnable backend.",
     prompt: ["Build a support-ticket workflow that classifies tickets,", "sets priority, and drafts a reply."],
-    action: "FlowX · Generating the workflow",
+    action: "Utter · Generating the workflow",
     reply: "The process now exists beyond the conversation.",
   },
   {
@@ -54,13 +55,13 @@ const SCENES = [
     title: "Make the workflow inspectable.",
     subtitle: "The agent can read the graph, discover input formats, and inspect source files.",
     prompt: ["Show me the workflow and the inputs each step expects."],
-    action: "FlowX · Inspecting the graph and step inputs",
+    action: "Utter · Inspecting the graph and step inputs",
     reply: "Five explicit nodes. Defined inputs. Editable source files.",
   },
   {
     start: 20, end: 28, label: "Run",
     title: "Node results, in your agent's conversation.",
-    subtitle: "Your agent uses FlowX; result cards arrive in the same conversation stream.",
+    subtitle: "Your agent uses Utter; result cards arrive in the same conversation stream.",
     prompt: ["Run this ticket: Billing is broken. Our whole team is blocked."],
   },
   {
@@ -68,7 +69,7 @@ const SCENES = [
     title: "Change the intent. Evolve the workflow.",
     subtitle: "A follow-up request updates the reply node, rather than starting over.",
     prompt: ["For urgent tickets, include an escalation note in the reply."],
-    action: "FlowX · Refining the reply node",
+    action: "Utter · Refining the reply node",
     reply: "The reply logic is updated. The other nodes stay unchanged.",
   },
   {
@@ -146,7 +147,7 @@ function navigation() {
     text(46, 256, "Projects", 11, COLORS.muted, 700),
     text(167, 256, "+", 16, COLORS.muted),
     icon(46, 273, "folder"),
-    text(73, 286, "FlowX", 13, COLORS.text, 700),
+    text(73, 286, "Utter", 13, COLORS.text, 700),
     rect(39, 299, 141, 30, "#e9e9e9", "none", 6),
     text(50, 318, "Support ticket triage", 11, COLORS.text, 700),
     text(51, 351, "Review workflow", 11, COLORS.muted),
@@ -189,7 +190,7 @@ function nodeCard(runState) {
   const { index, pending, refined, progress } = runState;
   const x = CHAT.contentX + 20;
   const ticket = refined ? "Our billing page is down." : "Billing is broken. Our whole team is blocked.";
-  const shell = cardShell(`FLOWX RESULT / NODE ${String(index + 1).padStart(2, "0")} OF 05`, pending ? "Running" : "Complete", !pending);
+  const shell = cardShell(`UTTER RESULT / NODE ${String(index + 1).padStart(2, "0")} OF 05`, pending ? "Running" : "Complete", !pending);
   let content;
   if (pending) {
     content = text(x, 445, NODES[index].label, 23, COLORS.text, 700)
@@ -321,7 +322,7 @@ function assistantMessage(message, time) {
     refined: stage === 5,
   };
   const action = runState
-    ? `FlowX · ${NODES[nodeIndex].label} · ${runState.pending ? "running" : "complete"}`
+    ? `Utter · ${NODES[nodeIndex].label} · ${runState.pending ? "running" : "complete"}`
     : scene.action;
   const reply = runState ? (runState.pending ? `I'll run the ${NODES[nodeIndex].label.toLowerCase()} node and show its result here.` : NODES[nodeIndex].reply)
     : stage === 1 && elapsed < 5.5 ? "I'm planning the graph and generating its node implementations."
@@ -360,7 +361,7 @@ function conversation(time) {
     `<path d="M 848 604 L 852 600 L 856 604 M 852 600 L 852 612" stroke="${COLORS.panel}" stroke-width="1.5" fill="none"/>`,
     icon(226, 640, "branch"),
     text(248, 652, "main", 11, COLORS.muted),
-    text(711, 652, "FlowX workflow capability", 11, COLORS.muted),
+    text(711, 652, "Utter workflow capability", 11, COLORS.muted),
   ].join("");
 }
 
@@ -392,11 +393,11 @@ function workflow(stage, elapsed, runState) {
     pill(x + 131, 123, 49, stage === 0 ? "Idea" : version),
     text(x, 163, "ticket_triage / 5 nodes", 11, COLORS.muted),
     nodes,
-    text(x, 473, runState ? (runState.finished ? "Run complete · cards ready" : `Node ${runState.index + 1} of 5 · ${runState.pending ? "running" : "card ready"}`) : stage === 4 ? (elapsed >= 3 ? "Reply node refined" : "Refining reply node") : stage === 0 ? "Ready to generate" : stage === 1 && elapsed < 5.5 ? "Building the workflow" : "Generated by FlowX", 11, COLORS.muted),
+    text(x, 473, runState ? (runState.finished ? "Run complete · cards ready" : `Node ${runState.index + 1} of 5 · ${runState.pending ? "running" : "card ready"}`) : stage === 4 ? (elapsed >= 3 ? "Reply node refined" : "Refining reply node") : stage === 0 ? "Ready to generate" : stage === 1 && elapsed < 5.5 ? "Building the workflow" : "Generated by Utter", 11, COLORS.muted),
     rule(x, 494, x + 180, 494),
     text(x, 520, "Generated files", 11, COLORS.muted, 700),
     ...["workflow.json", "nodes/*.py", "main.py"].map((file, index) => text(x, 546 + index * 25, `↳  ${file}`, 12, stage === 0 ? COLORS.faint : COLORS.muted)),
-    text(x, 634, "Powered by FlowX", 11, COLORS.muted),
+    text(x, 634, "Powered by Utter", 11, COLORS.muted),
   ].join("");
 }
 
@@ -421,7 +422,7 @@ export function frame(time) {
     <linearGradient id="stream-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COLORS.panel}"/><stop offset="1" stop-color="${COLORS.panel}" stop-opacity="0"/></linearGradient>
   </defs>
   ${rect(0, 0, WIDTH, HEIGHT, COLORS.background, "none", 0)}
-  ${text(28, 36, "FlowX", 22, COLORS.text, 700)}
+  ${text(28, 36, "Utter", 22, COLORS.text, 700)}
   ${text(109, 35, "in a Codex-style conversation", 13, COLORS.muted)}
   ${text(909, 35, "ILLUSTRATIVE CONCEPT / 45s", 11, COLORS.muted)}
   ${rect(28, 58, 1096, 598, COLORS.panel, "#d4d4d4", 12)}
@@ -430,7 +431,7 @@ export function frame(time) {
   ${text(734, 88, "Open  ⌄", 12, COLORS.muted)}
   ${icon(824, 75, "branch")}
   ${icon(856, 75, "panel")}
-  ${text(953, 88, "FlowX", 12, COLORS.muted)}
+  ${text(953, 88, "Utter", 12, COLORS.muted)}
   ${text(1090, 88, "···", 18, COLORS.muted)}
   ${rule(CHAT.x, 106, 1124, 106)}
   ${text(CHAT.contentX, 138, scene.title, 18, COLORS.text, 700)}
@@ -440,7 +441,7 @@ export function frame(time) {
   ${timeline}
   ${rect(28, 701, 1096, 2, COLORS.line, "none", 1)}
   ${rect(28, 701, 1096 * (time + 1 / FPS) / DURATION, 2, COLORS.text, "none", 1)}
-  ${text(28, 725, "FlowX is building the Generative Workflow layer for AI Agents.", 14, COLORS.text, 700)}
+  ${text(28, 725, "Utter is building the Generative Workflow layer for AI Agents.", 14, COLORS.text, 700)}
   ${text(963, 725, "Intent → execution → UI", 13, COLORS.muted)}
 </svg>`;
 }
@@ -499,7 +500,7 @@ function main() {
   }
   if (config.previewOnly) return;
 
-  const temporary = mkdtempSync(join(tmpdir(), "flowx-demo-"));
+  const temporary = mkdtempSync(join(tmpdir(), "utter-demo-"));
   try {
     for (let index = 0; index < DURATION * FPS; index += 1) {
       rasterize(temporary, `frame-${String(index).padStart(4, "0")}`, index / FPS);

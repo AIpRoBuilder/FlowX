@@ -64,7 +64,7 @@ def _run(evaluations, f1_items, tmp_path, aggregate=None):
             "aggregate": aggregate or {"item_count": len(evaluations), "mean_precision": 1.0, "mean_recall": 1.0, "mean_f1": 1.0, "exact_matches": 1},
         },
     )
-    state = {"__flowx_workflow_root__": str(tmp_path), "__flowx_request_id__": "test-run"}
+    state = {"__utter_workflow_root__": str(tmp_path), "__utter_request_id__": "test-run"}
     node = NODE.WriteRAGEvalDataset()
     return node.process_input("", {"F1Scorer": upstream}, state)
 

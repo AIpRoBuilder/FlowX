@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 FlowX contributors
+# SPDX-License-Identifier: Apache-2.0
+# FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
+# Upstream: https://github.com/AIpRoBuilder/FlowX
+# Added 2026-11-19: Hermes agent plugin manifest for the read-only Utter viewer and tools.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+
+name: utter
+version: 0.1.0
+description: Read-only Utter workflow viewer and inspection tools for Hermes (Web dashboard and agent).
+author: Utter contributors
+kind: standalone
+platforms:
+  - linux
+  - macos
+  - windows
+
+provides_tools:
+  - utter_list_workflows
+  - utter_get_workflow
+  - utter_list_runs
+  - utter_get_run
+  - utter_read_file
+
+config_schema:
+  workspace:
+    type: str
+    default: ""
+    description: Absolute path to the Utter workspace that contains the workflows/ directory.
+  python:
+    type: str
+    default: ""
+    description: Optional path to the Python interpreter with Utter installed. Shown in the viewer for reference.

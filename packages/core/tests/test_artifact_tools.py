@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
-from flowx_core.tools.artifact_tools import (
+from utter_core.tools.artifact_tools import (
 	fingerprint_json,
 	json_text,
 	make_test_relocatable,

@@ -1,12 +1,13 @@
 # Workflow runtime compatibility
 
 Modified 2026-11-22: describe the workflow builder's gate steps; the LLM generation workflows are gone.
-Modified 2026-11-23: document FlowX-owned workflow file integrity checks, evolve modes, and optional OS sandboxing.
+Modified 2026-11-23: document Utter-owned workflow file integrity checks, evolve modes, and optional OS sandboxing.
 Modified 2026-11-25: update WorkflowFileNode contract to files: dict[str, bytes] and multi-file HTTP decoding.
 Modified 2026-11-26: document inputs_format semantics and GET /api/steps.
 Modified 2026-12-11: pin engine v0.2.0 and document ACTION submissions and dispositions.
+Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 
-FlowX targets the request-scoped `ag_ui_workflow` API, verified against tag
+Utter targets the request-scoped `ag_ui_workflow` API, verified against tag
 `v0.2.0` (which exports `ACTION_PROTOCOL_VERSION`). Older revisions still report
 package version `0.1.0`; the version string alone does not distinguish them.
 
@@ -32,9 +33,9 @@ package version `0.1.0`; the version string alone does not distinguish them.
   with true concrete classes taken from a `NODES` tuple:
   `NODE_CLASSES = {node.STEP_ID: node for node in NODES}`.
   Only `name` and `depends` are needed for internal workflows; a JSON `type`, if
-  included, is the concrete class name. FlowX uses no factories, partials, generated
+  included, is the concrete class name. Utter uses no factories, partials, generated
   wrapper subclasses, or global class configuration mutation.
-- The workflow builder's steps (`flowx_core.builder.gates`) are class-only: one gate class
+- The workflow builder's steps (`utter_core.builder.gates`) are class-only: one gate class
   is created per business node with fixed `STEP_ID`/`DEPENDENCIES`, and each pooled slot
   constructs its own instance. They share one per-revision context through
   `WorkflowParam.state` (seeded by `start_steps(state=...)`), so no instance or class holds
@@ -48,10 +49,10 @@ package version `0.1.0`; the version string alone does not distinguish them.
   and optional `pool_size`; there is no separate configuration object or constructor map.
   Use `engine.run()` and `engine.answer()` for interactive runs; `engine.run_steps()`
   seeds request state and requires completion for noninteractive workflows.
-  `engine.start_steps()`/`resume_steps()` are the FlowX seams with the same seeding that
+  `engine.start_steps()`/`resume_steps()` are the Utter seams with the same seeding that
   keep a paused run alive instead of closing it, so the builder can resume a gate by
   step id.
-- `FlowXWorkflowEngine` is a `WorkflowEngine` that owns its pool. The workflow builder
+- `UtterWorkflowEngine` is a `WorkflowEngine` that owns its pool. The workflow builder
   runs a planning engine (`requirement_gate -> graph_gate`) and a nodes engine (one gate
   per business node, `nodes_exit`, `compile_entrypoint`) and releases each when its run
   ends. `run()` accepts the native `run(request_id, inputs)` form, `answer()`, `events()`
@@ -60,7 +61,7 @@ package version `0.1.0`; the version string alone does not distinguish them.
   requires every step to complete with output. `close()` without a request id
   releases the pool and is terminal. `build_workflow_pool()` is the shared
   construction seam that validates the class map and JSON topology, and
-  `init_workflow_engine()` returns a `FlowXWorkflowEngine`.
+  `init_workflow_engine()` returns a `UtterWorkflowEngine`.
 - `WorkflowFileNode` subclasses implement `process_input(files, dependency_results,
   session_state)` where `files` is a non-empty `dict[str, bytes]` mapping file names
   to binary payloads. Generated backends decode one or multiple file-path/base64
@@ -92,16 +93,16 @@ forbidden. `policy.redact` argument values are replaced by their SHA-256 in
 
 ## Workflow file ownership, integrity, and evolve modes
 
-- FlowX owns `<workspace>/workflows/<workflow_id>/` (`plan/`, `nodes/`,
+- Utter owns `<workspace>/workflows/<workflow_id>/` (`plan/`, `nodes/`,
   `workflows/`, `manifest.json`, `agent.json`, `build/`, and rendered files in
   `service/service_<id>/`). Only `service/service_<id>/.env` is user-editable
   runtime configuration.
-- FlowX records SHA-256 digests when writing `plan/*`, publishing node versions,
+- Utter records SHA-256 digests when writing `plan/*`, publishing node versions,
   pinning workflow snapshots, and rendering the service package. `verify_workflow`
   checks those digests; `begin_build`, `begin_evolve`, `submit_task`,
   `read_artifact`, and `run_service` fail closed (`WorkflowFilesModified` /
-  `workflow_files_modified_outside_flowx`) when FlowX-owned files are modified
-  outside FlowX. `run_service` also re-renders `service/service_<id>/`
+  `workflow_files_modified_outside_utter`) when Utter-owned files are modified
+  outside Utter. `run_service` also re-renders `service/service_<id>/`
   deterministically from the verified snapshot before spawning (preserving `.env`).
 - Revisions carry an explicit mode (`Mode.BUILD`, `Mode.EDIT_NODE`,
   `Mode.EDIT_GRAPH`):
@@ -119,4 +120,4 @@ forbidden. `policy.redact` argument values are replaced by their SHA-256 in
   boundaries, not DRM or OS-level tamper-proofing. When running untrusted agents
   that have shell access on the same host, mount `<workspace>/workflows` read-only
   in the agent sandbox (for example `bwrap --ro-bind` on Linux or a `:ro` volume
-  mount in a container) and grant write access only to the FlowX/MCP process.
+  mount in a container) and grant write access only to the Utter/MCP process.

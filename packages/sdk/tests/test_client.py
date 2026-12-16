@@ -5,12 +5,13 @@
 # Modified 2026-11-22: cover the contract protocol; the SDK no longer calls an LLM.
 # Modified 2026-11-23: cover begin_evolve, verify_workflow, and read_artifact.
 # Modified 2026-12-07: sort imports for Ruff.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 from pathlib import Path
 
-import flowx_sdk
 import pytest
-from flowx_core.builder import WorkflowBuilder
-from flowx_core.service import ServiceManager
+import utter_sdk
+from utter_core.builder import WorkflowBuilder
+from utter_core.service import ServiceManager
 
 REQUIREMENT = """## Background
 Echo text.
@@ -81,8 +82,8 @@ def test_behavior():
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
-    monkeypatch.delenv("FLOWX_DEFAULT_WORKSPACE", raising=False)
-    with flowx_sdk.FlowXClient(workspace=tmp_path) as instance:
+    monkeypatch.delenv("UTTER_DEFAULT_WORKSPACE", raising=False)
+    with utter_sdk.UtterClient(workspace=tmp_path) as instance:
         yield instance
 
 
@@ -104,9 +105,9 @@ def test_the_two_entities_are_created_lazily_once_in_the_workspace(client, tmp_p
 
 
 def test_workspace_falls_back_to_the_environment(monkeypatch, tmp_path):
-    monkeypatch.setenv("FLOWX_DEFAULT_WORKSPACE", str(tmp_path / "env"))
+    monkeypatch.setenv("UTTER_DEFAULT_WORKSPACE", str(tmp_path / "env"))
 
-    assert flowx_sdk.FlowXClient().workspace == (tmp_path / "env").resolve()
+    assert utter_sdk.UtterClient().workspace == (tmp_path / "env").resolve()
 
 
 def test_create_workflow_forwards_optional_name_and_brief(client, tmp_path):

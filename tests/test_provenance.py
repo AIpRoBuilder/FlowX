@@ -18,11 +18,11 @@ def load_module(name: str, relative: str) -> ModuleType:
     return module
 
 
-checker = load_module("flowx_provenance_checker", "tools/provenance.py")
+checker = load_module("utter_provenance_checker", "tools/provenance.py")
 
 
 def test_public_origin_matches_packaged_metadata() -> None:
-    metadata = load_module("flowx_origin_metadata", "packages/core/flowx_core/provenance.py")
+    metadata = load_module("utter_origin_metadata", "packages/core/utter_core/provenance.py")
     assert metadata.ORIGIN_ID == checker.ORIGIN_ID
     assert metadata.UPSTREAM_REPOSITORY == checker.UPSTREAM
     assert metadata.LICENSE_IDENTIFIER == "Apache-2.0"
@@ -35,6 +35,13 @@ def test_published_snapshot_records_valid_fingerprints() -> None:
     for record in manifest["files"].values():
         assert len(record["sha256"]) == 64
         assert all(character in "0123456789abcdef" for character in record["sha256"])
+
+
+def test_historical_upstream_snapshot_is_preserved() -> None:
+    manifest = json.loads(checker.HISTORICAL_MANIFEST.read_text(encoding="utf-8"))
+    assert manifest["origin_id"] == checker.ORIGIN_ID
+    assert manifest["upstream_repository"] == checker.UPSTREAM
+    assert "packages/core/flowx_core/provenance.py" in manifest["files"]
 
 
 def test_fresh_snapshot_matches_source_tree() -> None:

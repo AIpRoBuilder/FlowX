@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-12-09: align import spacing with the project's Ruff configuration.
+# Modified 2026-12-16: point snapshots at the renamed Utter paths while preserving the historical FlowX manifest.
 """Offline source fingerprints: no networking, tracking, or copy prevention."""
 
 from __future__ import annotations
@@ -18,20 +19,21 @@ from typing import Any
 ORIGIN_ID = "urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466"
 UPSTREAM = "https://github.com/AIpRoBuilder/FlowX"
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST = ROOT / "provenance" / "source-manifest.json"
+HISTORICAL_MANIFEST = ROOT / "provenance" / "source-manifest.json"
+DEFAULT_MANIFEST = ROOT / "provenance" / "utter-source-manifest.json"
 SOURCE_FILES = (
     "LICENSE",
     "NOTICE",
     "AGENTS.md",
     "pyproject.toml",
     "MANIFEST.in",
-    "packages/core/flowx_core/__init__.py",
-    "packages/core/flowx_core/provenance.py",
-    "packages/core/flowx_core/agent_builder.py",
-    "packages/core/flowx_core/builder_services.py",
-    "packages/mcp/flowx_mcp/server.py",
-    "packages/sdk/flowx_sdk/client.py",
-    "packages/a2a/flowx_a2a/server.py",
+    "packages/core/utter_core/__init__.py",
+    "packages/core/utter_core/provenance.py",
+    "packages/core/utter_core/agent_builder.py",
+    "packages/core/utter_core/builder_services.py",
+    "packages/mcp/utter_mcp/server.py",
+    "packages/sdk/utter_sdk/client.py",
+    "packages/a2a/utter_a2a/server.py",
     "tools/provenance.py",
 )
 

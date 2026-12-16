@@ -12,7 +12,7 @@ from ag_ui_workflow.workflow_types import StepRunOutput
 _LATIN = re.compile(r"[a-z0-9]+")
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 
-_LOGGER = logging.getLogger("flowx.F1Scorer")
+_LOGGER = logging.getLogger("utter.F1Scorer")
 
 
 def _logger() -> logging.Logger:

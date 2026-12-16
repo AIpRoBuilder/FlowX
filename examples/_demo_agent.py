@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A scripted stand-in for the coding agent that drives the FlowX builder in the examples.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+"""A scripted stand-in for the coding agent that drives the Utter builder in the examples.
 
-FlowX sends *tasks* (contract packets); the agent returns the artifacts they ask for. A real agent reads
+Utter sends *tasks* (contract packets); the agent returns the artifacts they ask for. A real agent reads
 ``task["contract"]``, ``task["context"]`` and ``task["submit"]["slots"]`` and writes the code with its model or
 editor. These helpers answer the tasks of a two-node demo workflow (Greeter -> Shouter) with fixed text, so the
 examples run offline. Replace ``solve`` with your own function to build a real workflow.

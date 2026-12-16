@@ -17,15 +17,15 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from typing import Any
 
-import flowx_core.tools.workflow_engine as workflow_engine_module
 import pytest
+import utter_core.tools.workflow_engine as workflow_engine_module
 from ag_ui_workflow import RunResult, StepRunOutput, WorkflowFileNode, WorkflowPipelinePool, WorkflowStepNode
-from flowx_core.tools._node_settings import apply_node_settings, node_settings
-from flowx_core.tools.workflow_engine import (
+from pydaograph import GElement
+from utter_core.tools._node_settings import apply_node_settings, node_settings
+from utter_core.tools.workflow_engine import (
     close_workflow_engine,
     init_workflow_engine,
 )
-from pydaograph import GElement
 
 
 class _FirstStep(WorkflowStepNode):
@@ -110,12 +110,12 @@ def test_run_steps_preserves_native_input_normalization() -> None:
 
 def test_workflow_does_not_reserve_a_hidden_control_step_name() -> None:
     class ControlStep(_FirstStep):
-        STEP_ID = "_flowx_run_request"
+        STEP_ID = "_utter_run_request"
 
-    engine = init_workflow_engine({"_flowx_run_request": ControlStep}, {"nodes": [{"name": "_flowx_run_request"}]})
+    engine = init_workflow_engine({"_utter_run_request": ControlStep}, {"nodes": [{"name": "_utter_run_request"}]})
     try:
         result = engine.run_steps(state={"marker": 1})
-        assert result.outputs["_flowx_run_request"].derived == {"value": 2}
+        assert result.outputs["_utter_run_request"].derived == {"value": 2}
     finally:
         close_workflow_engine(engine)
 
@@ -284,7 +284,7 @@ def test_initializer_forwards_class_map_and_normalizes_topology(monkeypatch) -> 
     assert [step["id"] for step in captured["steps_meta"]] == ["first", "second"]
     assert json.dumps(workflow_config) == snapshot
     assert captured["size"] == 4
-    assert engine.graph_config_id == "flowx"
+    assert engine.graph_config_id == "utter"
 
 
 def test_initializer_retains_the_graph_spec_for_graph_backed_callers() -> None:

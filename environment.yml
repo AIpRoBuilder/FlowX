@@ -1,4 +1,5 @@
-name: flowx
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+name: utter
 channels:
   - conda-forge
 dependencies:

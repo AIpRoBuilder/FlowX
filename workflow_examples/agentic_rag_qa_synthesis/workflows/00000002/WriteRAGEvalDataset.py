@@ -7,12 +7,12 @@ from typing import Any
 
 from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 DATASET_FILENAME = "rag_eval_dataset.jsonl"
 SUMMARY_FILENAME = "rag_eval_summary.json"
 
-_LOGGER = logging.getLogger("flowx.WriteRAGEvalDataset")
+_LOGGER = logging.getLogger("utter.WriteRAGEvalDataset")
 
 
 def _logger() -> logging.Logger:

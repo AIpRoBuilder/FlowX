@@ -10,7 +10,7 @@ from typing import Any
 
 from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 _LOG_DIR = Path(__file__).resolve().parent / "logs"
 _LOG_DIR.mkdir(parents=True, exist_ok=True)

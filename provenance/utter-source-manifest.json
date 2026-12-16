@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "origin_id": "urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466",
+  "upstream_repository": "https://github.com/AIpRoBuilder/FlowX",
+  "license": "Apache-2.0",
+  "python_ast_version": "3.10",
+  "scope": "Selected upstream files, not the whole project or any user's identity.",
+  "files": {
+    "LICENSE": {
+      "sha256": "608283f5c1b8ebebf6f63448cc0c840aabf6eb488bea43a7cccfde2741814fa8"
+    },
+    "NOTICE": {
+      "sha256": "49f10cde71cf01c4c844538b661e406dee2fdf2564ca0fd03734a5bbd3b7de93"
+    },
+    "AGENTS.md": {
+      "sha256": "c7a8887dbbcc6155b7be91a45cd75e530873eb04810ec92a4af81ba5d6edcdc0"
+    },
+    "pyproject.toml": {
+      "sha256": "4a574788614a7ef0b263cfa605209038a3f71250772c5ebeb00e51bdbcce7f05"
+    },
+    "MANIFEST.in": {
+      "sha256": "081dbdc07943f6be2f0fea3fbcb9f9ba7ca75d0cc9661feba366e7221f39f7a2"
+    },
+    "packages/core/utter_core/__init__.py": {
+      "sha256": "9f89d64b90a0eaf32ec20c6cb7b02aca5a426351316e8dde0f0230e2b7f39f03",
+      "python_ast_sha256": "2516fd0a6f62af8242adc6685c3cffc38406159a130ee7d57c10352d02760a7c"
+    },
+    "packages/core/utter_core/provenance.py": {
+      "sha256": "9e2045a2c23bb3ab912454a956c23f17b62bf230dc0495474732ba4e2f4e4021",
+      "python_ast_sha256": "8542d8586e78194e1ee8c7e7228c679be64281ac1130fb71da7f1ed2fe3d8a78"
+    },
+    "packages/core/utter_core/agent_builder.py": {
+      "sha256": "04723fa974b34e0b045664eceb49253cf4675e3600514ba8aa48c6f64df24170",
+      "python_ast_sha256": "968758a38aa2e4f653c4a835a5d45b3774178b56be12eaaa823037d566d14da2"
+    },
+    "packages/core/utter_core/builder_services.py": {
+      "sha256": "abbba7a55ee7a58f2c2d7c00a86a08d2d0d59a3a066e30d61f5bba2eca7b1185",
+      "python_ast_sha256": "5c3553de636418b8c9711699c71ba27a35d2ca2d1c2e38af69b5e3719fc8a1a9"
+    },
+    "packages/mcp/utter_mcp/server.py": {
+      "sha256": "ec15a23ac34938b31dd84a263838e2a3504323bc81d0139be1cb3d6dc2300c08",
+      "python_ast_sha256": "02b41bda5ce988b8b9b16d8f695030d3392427add0a52071898c3cb7e4a11381"
+    },
+    "packages/sdk/utter_sdk/client.py": {
+      "sha256": "c764ebb50085cf0aa895ec85b6cea9e19b3cd461570710c57833a357fa2319c8",
+      "python_ast_sha256": "2d12e3f456abdd8ab12291ca16b5286616500bc7d3e5136fef52c9aab25229dc"
+    },
+    "packages/a2a/utter_a2a/server.py": {
+      "sha256": "740ff48d52c30e065d897656eac66bec29c20cf2d3819c9d397462974b14103b",
+      "python_ast_sha256": "a1b8cb79d3566089cf5671ff64e2c345b8fbe8fd510e3ae4177c16f55acc7a6b"
+    },
+    "tools/provenance.py": {
+      "sha256": "e9e5199e710700213c859fba11627fc2a0a8fcb6c089edede7f71f4c6ccfcfa4",
+      "python_ast_sha256": "586ef6ee50132b698ef8e4a3024e66153fb212a79830ce01b635e49281374b3b"
+    }
+  }
+}

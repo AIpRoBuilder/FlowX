@@ -51,7 +51,7 @@ _LEAD_CONNECTIVES = ("是一种", "是一个", "是一类", "指的是", "是指
 _TRAILING_PUNCT = "。．.！!？?；;，,、：: \t\n"
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 
-_LOGGER = logging.getLogger("flowx.AtomicQAGenerator")
+_LOGGER = logging.getLogger("utter.AtomicQAGenerator")
 
 
 def _logger() -> logging.Logger:

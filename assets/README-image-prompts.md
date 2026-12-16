@@ -1,3 +1,4 @@
+<!-- Modified 2026-12-16: rebrand to Utter for the Utter distribution. -->
 # README 图像生成 Prompt 图册
 
 本文件由 readme_beautifier 工作流自动生成，记录每张图的生成 prompt。
@@ -6,7 +7,7 @@
 
 ### banner (16:9)
 
-- alt: FlowX 横幅：AI 智能体与工作流编译器的概念视觉
+- alt: Utter 横幅：AI 智能体与工作流编译器的概念视觉
 - caption: 
 - 文件: assets/banner.png
 
@@ -16,8 +17,8 @@ A modern, cinematic hero banner for an AI workflow compiler product. In the cent
 
 ### features (16:9)
 
-- alt: FlowX 概念图：从自然语言需求编译为可运行工作流
-- caption: FlowX 将自然语言需求编译为可运行、可迭代的工作流产物
+- alt: Utter 概念图：从自然语言需求编译为可运行工作流
+- caption: Utter 将自然语言需求编译为可运行、可迭代的工作流产物
 - 文件: assets/features.png
 
 ```text
@@ -28,8 +29,8 @@ A clean conceptual illustration showing natural language on the left side of the
 
 ### architecture (16:9)
 
-- alt: FlowX 架构概念图：MCP 客户端、AgentBuilder 与 FastAPI 工作流后端的协作关系
-- caption: FlowX 将 MCP 客户端、AgentBuilder 与 FastAPI 工作流后端串成一条本地闭环
+- alt: Utter 架构概念图：MCP 客户端、AgentBuilder 与 FastAPI 工作流后端的协作关系
+- caption: Utter 将 MCP 客户端、AgentBuilder 与 FastAPI 工作流后端串成一条本地闭环
 - 文件: assets/architecture.png
 
 ```text
@@ -42,8 +43,8 @@ A clean modern architecture diagram for a local MCP server workflow compiler. On
 
 ### usage (16:9)
 
-- alt: FlowX 使用流程概念图：从对话式需求到可运行工作流
-- caption: FlowX 会话式工作流编译：从自然语言到可运行后端
+- alt: Utter 使用流程概念图：从对话式需求到可运行工作流
+- caption: Utter 会话式工作流编译：从自然语言到可运行后端
 - 文件: assets/usage.png
 
 ```text

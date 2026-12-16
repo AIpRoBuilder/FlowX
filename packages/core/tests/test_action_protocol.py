@@ -3,6 +3,7 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Added 2026-12-11: auditor coverage for the shared host ACTION protocol.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 """Static ACTION template checks in NodeAuditor."""
 
 from __future__ import annotations
@@ -11,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from flowx_core.architect.graph import NodeMeta
-from flowx_core.auditor import NodeAuditor
+from utter_core.architect.graph import NodeMeta
+from utter_core.auditor import NodeAuditor
 
 ACTION_RULES = {
     "action_template_invalid",
@@ -27,7 +28,7 @@ VALID_ACTION = {
     "schema_version": 1,
     "source": "host_tool",
     "capability": "toonflow",
-    "tool": "flowxGenerateVideo",
+    "tool": "utterGenerateVideo",
     "arguments": {
         "topic": {"$ref": "input.topic"},
         "prompt": {"$ref": "step.ShotPrompt.derived.value"},
@@ -69,7 +70,7 @@ def audit(tmp_path: Path, source: str, *, name: str = "GenerateVideo", depends: 
 
 @pytest.fixture(autouse=True)
 def _supported_engine(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("flowx_core.auditor.node_auditor.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("utter_core.auditor.node_auditor.action_protocol_version", lambda: 1)
 
 
 def test_valid_action_passes(tmp_path: Path) -> None:
@@ -100,5 +101,5 @@ def test_non_literal_action_is_template_invalid(tmp_path: Path) -> None:
 
 
 def test_old_engine_is_engine_unsupported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("flowx_core.auditor.node_auditor.action_protocol_version", lambda: 0)
+    monkeypatch.setattr("utter_core.auditor.node_auditor.action_protocol_version", lambda: 0)
     assert "action_engine_unsupported" in audit(tmp_path, node_source("GenerateVideo", VALID_ACTION, ["ShotPrompt"]), depends=["ShotPrompt"])

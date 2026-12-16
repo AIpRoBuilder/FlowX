@@ -20,7 +20,7 @@ _SENTENCE_END = re.compile(r"(?<=[。！？!?；;])\s*")
 _EN_PERIOD = re.compile(r"(?<=[.])(?=\s+[A-Z0-9\"“])")
 _PUNCT_ONLY = re.compile(r"^[\s\W_]+$")
 
-_LOGGER = logging.getLogger("flowx.ReadContents")
+_LOGGER = logging.getLogger("utter.ReadContents")
 
 
 def _logger() -> logging.Logger:

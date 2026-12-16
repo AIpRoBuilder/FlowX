@@ -1,9 +1,13 @@
 # Attribution and source provenance
 
-FlowX's original upstream is [AIpRoBuilder/FlowX](https://github.com/AIpRoBuilder/FlowX).
+Utter is a renamed and modified distribution of the FlowX project. Its original
+upstream is [AIpRoBuilder/FlowX](https://github.com/AIpRoBuilder/FlowX).
 Its public project identifier is **urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466**.
 This identifier is deliberately the same for everyone: it identifies the project,
 not a downloader, fork owner, device, or coding-agent user.
+
+The Utter rename changed package paths, product names, and documentation while
+preserving the upstream FlowX attribution and origin markers described below.
 
 ## What is included
 
@@ -11,13 +15,17 @@ not a downloader, fork owner, device, or coding-agent user.
   license in source distributions and wheels.
 - SPDX and `FlowX-Origin` comments in the core builder and adapter boundary files.
   These are visible, searchable markers, not hidden control logic.
-- [provenance.py](../packages/core/flowx_core/provenance.py): importable origin
+- [provenance.py](../packages/core/utter_core/provenance.py): importable origin
   metadata; the core package exposes `__origin_id__` and
   `__upstream_repository__` without running network or tracking code.
 - [AGENTS.md](../AGENTS.md): attribution-preservation guidance for cooperating
   coding agents. An agent may ignore instructions; this is not enforcement.
-- [source-manifest.json](../provenance/source-manifest.json): a snapshot of
-  SHA-256 fingerprints for selected upstream files, not the entire repository.
+- [source-manifest.json](../provenance/source-manifest.json): the preserved
+  historical snapshot of SHA-256 fingerprints for selected upstream FlowX files,
+  not the entire repository.
+- [utter-source-manifest.json](../provenance/utter-source-manifest.json): the
+  snapshot for the Utter distribution after the rename, covering selected files
+  at their Utter paths.
 - [tools/provenance.py](../tools/provenance.py): a standard-library-only, offline
   comparison tool. It never imports or executes the candidate project's source.
 
@@ -28,13 +36,16 @@ Generated workflow code is not automatically marked as owned by FlowX.
 
 ## Compare a copy offline
 
-From a trusted FlowX checkout, use the tool's `verify` command. Its `--root`
+From a trusted Utter checkout, use the tool's `verify` command. Its `--root`
 option points to the copy you want to examine and `--manifest` selects the
-upstream snapshot. The script emits JSON on stdout and does not modify the copy.
+snapshot. The script emits JSON on stdout and does not modify the copy.
 
 ```bash
-# Compare this checkout against the published snapshot
+# Compare this checkout against the current Utter snapshot
 python3.10 tools/provenance.py verify
+
+# Compare the historical upstream FlowX snapshot
+python3.10 tools/provenance.py verify --manifest provenance/source-manifest.json
 
 # Compare a separate, lawfully obtained source tree against a trusted snapshot
 python3.10 tools/provenance.py verify --root /path/to/copy --manifest provenance/source-manifest.json
@@ -77,12 +88,13 @@ to this historical snapshot; legitimate development is not blocked.
 
 ## Apache 2.0 still permits copying
 
-FlowX remains licensed under [Apache 2.0](../LICENSE). Compliant copying,
-modification, forking, and commercial redistribution are permitted. Section 4
-requires a license copy, notices of changed files, retention of applicable source
-attribution, and readable NOTICE attribution when redistributing relevant work.
-NOTICE is informational and adds no new restriction. Dependencies retain their
-own licenses. This document is technical guidance, not legal advice.
+Utter and its FlowX upstream remain licensed under [Apache 2.0](../LICENSE).
+Compliant copying, modification, forking, and commercial redistribution are
+permitted. Section 4 requires a license copy, notices of changed files,
+retention of applicable source attribution, and readable NOTICE attribution when
+redistributing relevant work. NOTICE is informational and adds no new
+restriction. Dependencies retain their own licenses. This document is technical
+guidance, not legal advice.
 
 ## Preserve evidence, not just a watermark
 

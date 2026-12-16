@@ -1,3 +1,4 @@
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 *cpython*
 __pycache__/
 *.pyc
@@ -5,7 +6,7 @@ __pycache__/
 *.pyd
 *.egg-info/
 *.pytest_cache/
-*.flowx_workspaces
+*.utter_workspaces
 examples/output/
 *build/
 
@@ -40,8 +41,8 @@ dist/
 *.tar.gz
 
 # Runtime state and local configuration
-.flowx_workspaces/
-flowx_core_debug.log
+.utter_workspaces/
+utter_core_debug.log
 .env
 .env.*
 !.env.example

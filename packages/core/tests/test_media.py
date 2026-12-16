@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-12-07: sort imports for Ruff.
 # Modified 2026-12-09: cover the dry-run video fallback on ffmpeg timeout.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 """Offline tests for media toolkit, AST card/derived auditing, and run journaling."""
 
 from __future__ import annotations
@@ -17,18 +18,18 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from flowx_core.architect.graph import NodeMeta
-from flowx_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
-from flowx_core.auditor.node_auditor import NodeAuditor
-from flowx_core.builder.entrypoint import EntrypointWriter
-from flowx_core.service import media
-from flowx_core.service.media import (
+from utter_core.architect.graph import NodeMeta
+from utter_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
+from utter_core.auditor.node_auditor import NodeAuditor
+from utter_core.builder.entrypoint import EntrypointWriter
+from utter_core.service import media
+from utter_core.service.media import (
     REQUEST_ID_STATE_KEY,
     WORKFLOW_ROOT_STATE_KEY,
     media_space,
     prompt_card,
 )
-from flowx_core.tools.file_tools import (
+from utter_core.tools.file_tools import (
     compile_node_file_and_get_derived_keys,
     compile_node_file_and_get_step_output_card_schema,
 )
@@ -84,14 +85,14 @@ def test_dry_run_video_falls_back_when_ffmpeg_times_out(monkeypatch: pytest.Monk
     monkeypatch.setattr(media.subprocess, "run", timeout)
     data = media._minimal_mp4_bytes(width=320, height=240)
     assert data[4:8] == b"ftyp"
-    assert b"flowx-dry-run:320x240" in data
+    assert b"utter-dry-run:320x240" in data
 
 
 def test_blender_requires_explicit_opt_in_when_not_dry_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("FLOWX_MEDIA_DRY_RUN", raising=False)
-    monkeypatch.delenv("FLOWX_ENABLE_BLENDER", raising=False)
+    monkeypatch.delenv("UTTER_MEDIA_DRY_RUN", raising=False)
+    monkeypatch.delenv("UTTER_ENABLE_BLENDER", raising=False)
     space = media_space("BlenderNode", {WORKFLOW_ROOT_STATE_KEY: str(tmp_path)}, dry_run=False)
-    with pytest.raises(RuntimeError, match="FLOWX_ENABLE_BLENDER=1"):
+    with pytest.raises(RuntimeError, match="UTTER_ENABLE_BLENDER=1"):
         space.blender_render(tmp_path / "scene.py")
 
 
@@ -174,7 +175,7 @@ class PromptInput(WorkflowStepNode):
     poster_src = '''from typing import Any
 from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 
 class GeneratePoster(WorkflowStepNode):
@@ -213,7 +214,7 @@ class GeneratePoster(WorkflowStepNode):
     video_src = '''from typing import Any
 from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 
 class AnimateClip(WorkflowStepNode):
@@ -283,8 +284,8 @@ class AnimateClip(WorkflowStepNode):
 def test_end_to_end_generated_service_journals_run_and_media_outputs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("FLOWX_MEDIA_DRY_RUN", "1")
-    monkeypatch.delenv("FLOWX_WORKFLOW_ROOT", raising=False)
+    monkeypatch.setenv("UTTER_MEDIA_DRY_RUN", "1")
+    monkeypatch.delenv("UTTER_WORKFLOW_ROOT", raising=False)
 
     workflow_root = tmp_path / "workflows" / "cinema_flow"
     service_pkg = workflow_root / "service" / f"service_{uuid4().hex[:8]}"
@@ -346,7 +347,7 @@ class PromptInput(WorkflowStepNode):
     (service_pkg / "RenderPoster.py").write_text(
         '''from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 class RenderPoster(WorkflowStepNode):
     STEP_ID = "RenderPoster"
@@ -370,7 +371,7 @@ class RenderPoster(WorkflowStepNode):
     (service_pkg / "MakeTrailer.py").write_text(
         '''from ag_ui_workflow.nodes import WorkflowStepNode
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 
 class MakeTrailer(WorkflowStepNode):
     STEP_ID = "MakeTrailer"

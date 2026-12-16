@@ -1,11 +1,11 @@
-# Moved 2026-11-22 from worker/templates; rendered by flowx_core.builder.entrypoint.EntrypointWriter.
+# Moved 2026-11-22 from worker/templates; rendered by utter_core.builder.entrypoint.EntrypointWriter.
 # Modified 2026-10-13: explicit JSON class maps and bytes-only file-node transport.
 # Modified 2026-10-14: separate the NODES tuple from the reusable NODE_CLASSES map.
 # Modified 2026-10-23: type STEP_CHAIN with ag_ui_workflow.StepMeta.
 # Modified 2026-11-16: seed workflow root/request id on pool lease and tee SSE run journal.
 # Modified 2026-11-25: decode single or multiple HTTP file uploads into dict[str, bytes] for WorkflowFileNode.
 # Modified 2026-11-26: expose GET /api/steps and validate declared inputs_format on run-step.
-# Modified 2026-11-27: use DAG-aware flowx_core.service.run_journal.RunJournal to rotate run IDs per workflow pass.
+# Modified 2026-11-27: use DAG-aware utter_core.service.run_journal.RunJournal to rotate run IDs per workflow pass.
 from __future__ import annotations
 
 import base64
@@ -29,7 +29,7 @@ from pydantic import BaseModel
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ag_ui_workflow import StepMeta, WorkflowEngine, WorkflowPipelinePool
-from flowx_core.service.run_journal import RunJournal
+from utter_core.service.run_journal import RunJournal
 
 from service_c8242d4a84c74fce89e286885ba11303 import (
     VideoInput,
@@ -46,7 +46,7 @@ import uvicorn
 _HERE = Path(__file__).resolve().parent
 _PROJECT_ROOT = _HERE
 _WORKFLOW_ROOT = _HERE.parent.parent if _HERE.parent.name == "service" else _PROJECT_ROOT
-os.environ.setdefault("FLOWX_WORKFLOW_ROOT", str(_WORKFLOW_ROOT))
+os.environ.setdefault("UTTER_WORKFLOW_ROOT", str(_WORKFLOW_ROOT))
 for _env_candidate in (_HERE / ".env", _PROJECT_ROOT / ".env", _WORKFLOW_ROOT / ".env"):
     if _env_candidate.is_file():
         load_dotenv(dotenv_path=_env_candidate, override=False)
@@ -111,7 +111,7 @@ def _ordered_node_classes() -> list[type]:
 
 
 def _build_pipeline_json() -> str:
-    """FlowX planning types are not native factory names; use imported classes."""
+    """Utter planning types are not native factory names; use imported classes."""
     ordered = _ordered_node_classes()
     nodes = []
     for node in ordered:

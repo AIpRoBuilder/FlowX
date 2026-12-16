@@ -1,18 +1,18 @@
 # Modified 2026-12-07: sort imports for Ruff.
 """Modified: verify file-mapping hooks, undecorated auditing, and output schemas."""
 
-import flowx_core.tools.workflow_node_reference as workflow_node_reference_module
 import pytest
+import utter_core.tools.workflow_node_reference as workflow_node_reference_module
 from ag_ui_workflow import StepRunOutput
 from ag_ui_workflow.nodes import WorkflowFileNode
 from ag_ui_workflow.params import WorkflowParam
-from flowx_core.architect.graph import NodeMeta
-from flowx_core.auditor.node_auditor import NodeAuditor
-from flowx_core.tools.file_tools import (
+from utter_core.architect.graph import NodeMeta
+from utter_core.auditor.node_auditor import NodeAuditor
+from utter_core.tools.file_tools import (
     compile_node_file_and_get_derived_keys,
     compile_node_file_and_get_step_output_card_schema,
 )
-from flowx_core.tools.workflow_node_reference import (
+from utter_core.tools.workflow_node_reference import (
     render_workflow_method_signatures,
     render_workflow_step_meta_catalog,
     workflow_node_references,
@@ -103,7 +103,7 @@ def test_workflow_step_meta_catalog_uses_meta_node_kind_metadata() -> None:
 
 
 def _file_example_source() -> str:
-    from flowx_core.builder.contracts import TEXT_DIR
+    from utter_core.builder.contracts import TEXT_DIR
 
     prompt = (TEXT_DIR / "node.md").read_text(encoding="utf-8")
     for block in prompt.split("```python\n")[1:]:

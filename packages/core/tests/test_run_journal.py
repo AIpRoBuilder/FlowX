@@ -3,7 +3,8 @@
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Added 2026-11-27: unit tests for DAG-aware per-pass RunJournal and session run rotation.
-"""Unit tests for flowx_core.service.run_journal.RunJournal."""
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+"""Unit tests for utter_core.service.run_journal.RunJournal."""
 
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from flowx_core.service.run_journal import RunJournal
+from utter_core.service.run_journal import RunJournal
 
 
 def _sse(event: dict[str, Any]) -> str:
@@ -335,10 +336,10 @@ def test_lazy_service_package_imports() -> None:
             (
                 "import sys; "
                 f"sys.path.insert(0, {core_root!r}); "
-                "from flowx_core.service.run_journal import RunJournal; "
-                "from flowx_core.service.media import media_space; "
-                "assert 'flowx_core.service.manager' not in sys.modules; "
-                "assert 'flowx_core.builder' not in sys.modules"
+                "from utter_core.service.run_journal import RunJournal; "
+                "from utter_core.service.media import media_space; "
+                "assert 'utter_core.service.manager' not in sys.modules; "
+                "assert 'utter_core.builder' not in sys.modules"
             ),
         ],
         capture_output=True,

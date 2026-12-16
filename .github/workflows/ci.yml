@@ -1,3 +1,4 @@
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 name: CI
 
 on:
@@ -49,7 +50,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify historical provenance
-        run: python tools/provenance.py verify --root .ci-provenance-history
+        run: python tools/provenance.py verify --root .ci-provenance-history --manifest provenance/source-manifest.json
 
       - name: Build distributions
         run: python -m build

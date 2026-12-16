@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: cover service re-rendering on tampered service files, .env preservation, and snapshot integrity gating.
 # Modified 2026-12-07: sort imports for Ruff.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 """The service manager runs, drives and inspects what the builder produced."""
 
 from __future__ import annotations
@@ -15,9 +16,9 @@ from pathlib import Path
 
 import pytest
 from builder_fixtures import CHAIN, Agent, good, plan_script
-from flowx_core.builder import WorkflowBuilder, WorkflowFilesModified
-from flowx_core.service import ServiceManager
-from flowx_core.service.manager import ActionRejected, _http
+from utter_core.builder import WorkflowBuilder, WorkflowFilesModified
+from utter_core.service import ServiceManager
+from utter_core.service.manager import ActionRejected, _http
 
 
 def free_port() -> int:
@@ -78,7 +79,7 @@ def test_http_rejection_preserves_structured_findings(monkeypatch: pytest.Monkey
             io.BytesIO(b'{"findings": [{"rule_id": "action_id_mismatch"}], "message": "stale id"}'),
         )
 
-    monkeypatch.setattr("flowx_core.service.manager.urllib.request.urlopen", reject)
+    monkeypatch.setattr("utter_core.service.manager.urllib.request.urlopen", reject)
     with pytest.raises(ActionRejected) as caught:
         _http("http://127.0.0.1:1/api/run-step", {"stepId": "Video"}, 1.0)
     assert caught.value.status_code == 422
@@ -91,7 +92,7 @@ def test_run_step_reports_rejected_action_findings(stack, monkeypatch: pytest.Mo
     services.run_service(workflow_id)
 
     monkeypatch.setattr(
-        "flowx_core.service.manager._http",
+        "utter_core.service.manager._http",
         lambda *args: 'data: {"type": "RUN_STARTED", "runId": "run-action"}\n'
         'data: {"type": "RUN_FINISHED", "result": {"ok": false, "stepId": "Greeter", "replayed": true}}\n',
     )
@@ -103,7 +104,7 @@ def test_run_step_reports_rejected_action_findings(stack, monkeypatch: pytest.Mo
     def reject(url, payload, timeout):
         raise ActionRejected(422, {"findings": [{"rule_id": "action_id_mismatch"}]})
 
-    monkeypatch.setattr("flowx_core.service.manager._http", reject)
+    monkeypatch.setattr("utter_core.service.manager._http", reject)
     monkeypatch.setattr(
         services, "get_run",
         lambda workflow_id, run_id="latest": {"run_id": "run-action", "awaiting": {"stepId": "Greeter"}},

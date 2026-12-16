@@ -63,8 +63,8 @@ def test_explicit_qa_pairs_are_extracted_and_removed_from_body():
 
 
 def test_inline_qa_pair_is_extracted():
-    output = _run("问：FlowX 是什么？ 答：一个工作流构建器。")
-    assert output.derived["explicit_qa"] == [{"question": "FlowX 是什么？", "answer": "一个工作流构建器。"}]
+    output = _run("问：Utter 是什么？ 答：一个工作流构建器。")
+    assert output.derived["explicit_qa"] == [{"question": "Utter 是什么？", "answer": "一个工作流构建器。"}]
     assert output.derived["sentence_count"] == 0
 
 

@@ -1,2 +1,3 @@
-# Install the unified FlowX distribution and its agent flowx_core.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
+# Install the unified Utter distribution and its agent utter_core.
 -e .

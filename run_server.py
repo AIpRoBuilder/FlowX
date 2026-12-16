@@ -1,3 +1,4 @@
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 from __future__ import annotations
 
 import importlib
@@ -10,14 +11,14 @@ for _component in ("a2a", "sdk", "mcp", "core"):
     if _component_root not in sys.path:
         sys.path.insert(0, _component_root)
 
-from flowx_mcp.bootstrap import bootstrap_import_paths, load_env_from_runtime_context
+from utter_mcp.bootstrap import bootstrap_import_paths, load_env_from_runtime_context
 
 load_env_from_runtime_context(__file__)
 bootstrap_import_paths(__file__)
 
 
 def main() -> None:
-    run_main = importlib.import_module("flowx_mcp.server").main
+    run_main = importlib.import_module("utter_mcp.server").main
 
     run_main()
 

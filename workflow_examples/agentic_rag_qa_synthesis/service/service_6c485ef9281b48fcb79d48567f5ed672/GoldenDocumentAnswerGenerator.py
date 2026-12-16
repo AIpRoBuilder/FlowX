@@ -49,7 +49,7 @@ _TRAILING_PUNCT = "。．.！!？?；;，,、：: \t\n"
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 _LATIN = re.compile(r"[a-z0-9]+")
 
-_LOGGER = logging.getLogger("flowx.GoldenDocumentAnswerGenerator")
+_LOGGER = logging.getLogger("utter.GoldenDocumentAnswerGenerator")
 
 
 def _logger() -> logging.Logger:

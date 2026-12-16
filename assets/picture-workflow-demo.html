@@ -1,6 +1,7 @@
 <!DOCTYPE html>
+<!-- Modified 2026-12-16: rebrand to Utter for the Utter distribution. -->
 <!--
-  FlowX × DeepSeek Harness picture-generation workflow demo.
+  Utter × DeepSeek Harness picture-generation workflow demo.
   Reference workflow:
   https://www.runninghub.ai/workflow/2122580909429194754 (login-gated).
 -->
@@ -9,13 +10,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>FlowX picture workflow demo · DeepSeek Harness</title>
+<title>Utter picture workflow demo · DeepSeek Harness</title>
 <style>
   :root{
     --ink:#171b26; --text:#1d2433; --muted:#667085; --faint:#98a2b3;
     --line:#e6e9f0; --soft:#f4f6fa; --panel:#fff;
     --blue:#5366db; --blue-soft:#eef2ff; --green:#16a34a; --run:#3b82f6;
-    --flowx-bg:#f5f8fc; --flowx-ink:#192a44; --flowx-muted:#5d6e87; --flowx-line:#dce5f3;
+    --utter-bg:#f5f8fc; --utter-ink:#192a44; --utter-muted:#5d6e87; --utter-line:#dce5f3;
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -59,12 +60,12 @@
   .thread.active{background:#e8ebf3;color:#1b2433;font-weight:700}
   .thread-dot{width:6px;height:6px;border-radius:99px;background:#5366db;flex:0 0 auto}
   .sidebar-foot{margin-top:auto;display:grid;gap:2px;padding-top:8px;border-top:1px solid #e3e6ee}
-  .flowx-launcher{
+  .utter-launcher{
     display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#40506a;
     border-radius:9px;padding:8px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
   }
-  .flowx-launcher.active{background:rgba(100,115,210,.14);color:#2c3a70}
-  .flowx-launcher.pulse{animation:pulse 1.1s ease-in-out infinite}
+  .utter-launcher.active{background:rgba(100,115,210,.14);color:#2c3a70}
+  .utter-launcher.pulse{animation:pulse 1.1s ease-in-out infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(83,102,219,0)}50%{box-shadow:0 0 0 5px rgba(83,102,219,.16)}}
   .settings-link{border:0;background:transparent;text-align:left;padding:7px 9px;color:#7a8598;font:inherit;font-size:12px;cursor:pointer}
   /* ---------- Conversation ---------- */
@@ -183,21 +184,21 @@
   }
   .composer-box .ph{flex:1;color:#9aa4b6;font-size:13px}
   .composer-box .send{width:30px;height:30px;border-radius:9px;background:#5366db;color:#fff;display:grid;place-items:center;border:0;font-size:14px}
-  /* ---------- FlowX plugin overlay ---------- */
-  .flowx-overlay{
+  /* ---------- Utter plugin overlay ---------- */
+  .utter-overlay{
     position:absolute;z-index:20;top:8px;bottom:8px;left:8px;width:min(680px,calc(100% - 16px));
-    background:var(--flowx-bg);color:var(--flowx-ink);border:1px solid var(--flowx-line);border-radius:16px;
+    background:var(--utter-bg);color:var(--utter-ink);border:1px solid var(--utter-line);border-radius:16px;
     box-shadow:0 20px 70px rgba(17,33,61,.25);font-size:14px;overflow-y:auto;overflow-x:hidden;
     transition:width .28s ease,opacity .2s ease,transform .2s ease;scrollbar-width:thin;
     opacity:0;visibility:hidden;transform:translateX(-10px);pointer-events:none;
   }
-  .flowx-overlay.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-  .flowx-overlay.expanded{width:calc(100% - 16px)}
+  .utter-overlay.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .utter-overlay.expanded{width:calc(100% - 16px)}
   .fx-content{padding:18px;display:grid;gap:14px}
   .fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .fx-eyebrow{margin:0 0 5px;color:#5366cc;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-  .fx-head h1{margin:0 0 4px;font-size:22px;letter-spacing:-.04em;color:var(--flowx-ink)}
-  .fx-head p{margin:0;color:var(--flowx-muted);font-size:12.5px;line-height:1.5;max-width:330px}
+  .fx-head h1{margin:0 0 4px;font-size:22px;letter-spacing:-.04em;color:var(--utter-ink)}
+  .fx-head p{margin:0;color:var(--utter-muted);font-size:12.5px;line-height:1.5;max-width:330px}
   .fx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .fx-btn{
     border:1px solid #d5dff0;background:#fff;color:#324864;border-radius:8px;padding:7px 10px;
@@ -208,20 +209,20 @@
   .fx-btn.busy{opacity:.75;cursor:progress}
   .fx-card{background:#fff;border:1px solid #e1e8f2;border-radius:13px;padding:14px 16px;min-width:0}
   .fx-card h2{margin:0 0 8px;font-size:15.5px;letter-spacing:-.02em}
-  .fx-muted{margin:0;color:var(--flowx-muted);font-size:12px;line-height:1.5}
+  .fx-muted{margin:0;color:var(--utter-muted);font-size:12px;line-height:1.5}
   .fx-workflows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .wf{
     display:block;width:100%;text-align:left;border:1px solid #e1e8f2;background:#fff;border-radius:8px;
     padding:7px 9px;font:inherit;font-size:12.5px;font-weight:700;color:#324864;cursor:pointer;
   }
-  .wf small{display:block;font-weight:400;color:var(--flowx-muted);font-size:10.5px;margin-top:2px}
+  .wf small{display:block;font-weight:400;color:var(--utter-muted);font-size:10.5px;margin-top:2px}
   .wf.selected{background:#f0f3ff;border-color:#d5dcff}
   .fx-explorer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
   .fx-artifacts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
   .canvas-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
   .canvas-head h3{margin:0;font-size:14px}
   .fx-select{
-    border:1px solid #cfd9e8;border-radius:8px;padding:5px 8px;color:var(--flowx-ink);
+    border:1px solid #cfd9e8;border-radius:8px;padding:5px 8px;color:var(--utter-ink);
     font:inherit;font-size:11px;background:#fff;max-width:252px;
   }
   .fx-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:700;background:#edf2ff;color:#3b4cc0}
@@ -231,13 +232,13 @@
     position:relative;height:370px;overflow:auto;border:1px solid #edf1f8;border-radius:12px;
     background:radial-gradient(#dce4f2 1px,#f8faff 1px);background-size:18px 18px;scrollbar-width:thin;
   }
-  .flowx-overlay.expanded .canvas-viewport{height:460px}
+  .utter-overlay.expanded .canvas-viewport{height:460px}
   .canvas-sizer{position:relative;min-width:100%;min-height:100%}
   .canvas-world{position:absolute;left:0;top:0;transform-origin:0 0}
   .edge-layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
   .node{
     position:absolute;width:236px;min-height:68px;box-sizing:border-box;padding:12px;border-radius:12px;
-    border:1px solid var(--flowx-line);background:#fff;box-shadow:0 8px 20px rgba(25,42,68,.08);
+    border:1px solid var(--utter-line);background:#fff;box-shadow:0 8px 20px rgba(25,42,68,.08);
     cursor:pointer;transition:border-color .15s ease,background .15s ease;
   }
   .node.selected{border:2px solid #6071df;background:#eef0ff;padding:11px}
@@ -264,10 +265,10 @@
   .shot-tag.running{color:#2563eb}
   .node-progress{height:3px;background:#e8edf7}
   .node-progress i{display:block;height:100%;background:#3b82f6}
-  .node-detail{margin-top:10px;padding:10px 12px;border:1px solid #e3e9f5;border-radius:10px;font-size:11.5px;color:var(--flowx-muted);line-height:1.5;background:#fff}
+  .node-detail{margin-top:10px;padding:10px 12px;border:1px solid #e3e9f5;border-radius:10px;font-size:11.5px;color:var(--utter-muted);line-height:1.5;background:#fff}
   .node-detail strong{display:block;color:#223451;font-size:12.5px;margin-bottom:3px}
   .node-detail .fine{margin-top:4px;color:#7b879b;font-size:10.5px}
-  .sync-notice{margin:8px 0 0;font-size:11px;color:var(--flowx-muted);display:flex;align-items:center;gap:6px;min-height:16px}
+  .sync-notice{margin:8px 0 0;font-size:11px;color:var(--utter-muted);display:flex;align-items:center;gap:6px;min-height:16px}
   .sync-notice.busy{color:#1d4ed8}
   .sync-notice.done{color:#15803d}
   .sync-dot{width:7px;height:7px;border-radius:99px;background:#7181eb;flex:0 0 auto}
@@ -278,7 +279,7 @@
   .folder h3{margin:0 0 4px;font-size:13px}
   .folder-tree{
     margin-top:8px;border:1px solid #e9eef7;border-radius:9px;background:#fbfcff;padding:8px 10px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.7;color:var(--flowx-muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.7;color:var(--utter-muted);
   }
   .folder-tree b{color:#324864;font-weight:700}
   .folder-tree .ind{color:#a2adc0}
@@ -322,7 +323,7 @@
   .controls select{border:1px solid #d6deea;background:#fff;border-radius:7px;padding:4px 6px;font:inherit;font-size:11px;color:#36445e}
   @media (max-width:860px){
     .sidebar{display:none}
-    .flowx-overlay{width:calc(100% - 16px)}
+    .utter-overlay{width:calc(100% - 16px)}
     .result-card{grid-template-columns:1fr}
     .result-card .hero{height:150px}
     .thread-list{max-width:none}
@@ -360,12 +361,12 @@
         <button class="thread" type="button">Release notes</button>
       </div>
       <div class="sidebar-foot">
-        <button class="flowx-launcher" id="flowxLauncher" type="button" aria-expanded="false" aria-controls="flowxOverlay" title="Open the FlowX workflow canvas">
+        <button class="utter-launcher" id="utterLauncher" type="button" aria-expanded="false" aria-controls="utterOverlay" title="Open the Utter workflow canvas">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 6h6v6H5zM13 12h6v6h-6zM11 9h4v3M5 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="5" cy="15" r="1.5" fill="currentColor"/>
           </svg>
-          <span>FlowX</span>
+          <span>Utter</span>
         </button>
         <button class="settings-link" type="button">Settings</button>
       </div>
@@ -375,7 +376,7 @@
       <header class="chat-head">
         <div>
           <h1>Picture workflow demo</h1>
-          <p>DeepSeek Harness · <code>flowx-workflows</code> skill</p>
+          <p>DeepSeek Harness · <code>utter-workflows</code> skill</p>
         </div>
         <div class="head-tags">
           <span class="pill">Live recording</span>
@@ -390,15 +391,15 @@
           <div class="msg user" data-at="0.2">
             <div class="bubble">
               <p>Build a text-to-image workflow based on this <a href="https://www.runninghub.ai/workflow/2122580909429194754" target="_blank" rel="noreferrer">RunningHub workflow</a>.</p>
-              <p>Generate four cinematic variants, score them, keep the top two, and show the outputs in the FlowX canvas.</p>
+              <p>Generate four cinematic variants, score them, keep the top two, and show the outputs in the Utter canvas.</p>
             </div>
           </div>
 
           <div class="msg assistant" data-at="1.8">
-            <p>I'll build a five-node workflow with the <code>flowx-workflows</code> skill, test every node in dry-run, then run it with your scene brief.</p>
+            <p>I'll build a five-node workflow with the <code>utter-workflows</code> skill, test every node in dry-run, then run it with your scene brief.</p>
             <div class="card build-card">
               <div class="card-head">
-                <span class="card-kicker">FlowX skill</span>
+                <span class="card-kicker">Utter skill</span>
                 <code>build.py new --name picture_studio</code>
                 <span class="card-time" id="buildTime">working…</span>
               </div>
@@ -439,7 +440,7 @@
               <div class="kv"><span>Inputs</span><p><code>scene_brief</code> · square <code>1:1</code> · <code>4</code> variants · seed <code>4815</code></p></div>
               <div class="kv"><span>Outputs</span><p>Four generated images · two finalists · contact sheet and run manifest</p></div>
               <div class="kv"><span>Review</span><p>Score each variant, keep the top two, and package the winners.</p></div>
-              <div class="kv"><span>Provider</span><p><code>FLOWX_IMAGE_API_URL</code> · model and key stay in the workflow service <code>.env</code></p></div>
+              <div class="kv"><span>Provider</span><p><code>UTTER_IMAGE_API_URL</code> · model and key stay in the workflow service <code>.env</code></p></div>
             </div>
           </div>
 
@@ -457,12 +458,12 @@
                 <span class="chip"><i></i>score_and_select</span><span class="arrow">→</span>
                 <span class="chip"><i></i>package_outputs</span>
               </div>
-              <p class="note">Each node returns a typed card; the FlowX plugin renders prompt, image, and video cards on its canvas.</p>
+              <p class="note">Each node returns a typed card; the Utter plugin renders prompt, image, and video cards on its canvas.</p>
             </div>
           </div>
 
           <div class="msg assistant" data-at="12.2">
-            <p><code>render_variants</code> calls <code>space.generate_image(...)</code> from <code>flowx_core.media</code> and returns <code>card.kind = "image"</code> with a workflow-relative media path. Node tests run with <code>FLOWX_MEDIA_DRY_RUN=1</code>, so the image provider is only called in the run below.</p>
+            <p><code>render_variants</code> calls <code>space.generate_image(...)</code> from <code>utter_core.media</code> and returns <code>card.kind = "image"</code> with a workflow-relative media path. Node tests run with <code>UTTER_MEDIA_DRY_RUN=1</code>, so the image provider is only called in the run below.</p>
           </div>
 
           <div class="msg user" data-at="17.2">
@@ -509,7 +510,7 @@
                 <h3>Finalists · C 94 and A 92</h3>
                 <p>4 variants · 5 node cards · 19.6s runtime</p>
                 <p class="paths">runs/run-20261117-101842/node_outputs/<br>├─ render_variants/contact_sheet.png<br>└─ package_outputs/picture_studio_album.png</p>
-                <p class="note">After a future run, open FlowX and select <strong>Sync outputs</strong> to refresh the canvas cards.</p>
+                <p class="note">After a future run, open Utter and select <strong>Sync outputs</strong> to refresh the canvas cards.</p>
               </div>
             </div>
           </div>
@@ -525,18 +526,18 @@
       </footer>
     </main>
 
-    <aside class="flowx-overlay" id="flowxOverlay" role="region" aria-label="FlowX workflow explorer">
+    <aside class="utter-overlay" id="utterOverlay" role="region" aria-label="Utter workflow explorer">
       <div class="fx-content">
         <header class="fx-head">
           <div>
-            <p class="fx-eyebrow">FlowX · workflow &amp; media canvas</p>
+            <p class="fx-eyebrow">Utter · workflow &amp; media canvas</p>
             <h1>Your workflows</h1>
             <p>Explore plans, generated files, and per-node media outputs without leaving your conversation.</p>
           </div>
           <div class="fx-row">
             <button class="fx-btn" id="expandBtn" type="button">Expand canvas</button>
             <button class="fx-btn" id="settingsBtn" type="button">Settings</button>
-            <button class="fx-btn" id="closeOverlayBtn" type="button" aria-label="Close FlowX">Close</button>
+            <button class="fx-btn" id="closeOverlayBtn" type="button" aria-label="Close Utter">Close</button>
           </div>
         </header>
 
@@ -620,7 +621,7 @@
 
   <div class="controls">
     <div class="controls-title">
-      <strong>FlowX × DeepSeek Harness</strong>
+      <strong>Utter × DeepSeek Harness</strong>
       <span>Picture-generation workflow demo · live recording</span>
     </div>
     <button id="playBtn" type="button">Pause</button>
@@ -903,7 +904,7 @@
     },
     {
       name: 'render_variants', x: 616, y: 24, deps: ['prompt_design'],
-      desc: 'Generate four image variants through flowx_core.media and return an image card.',
+      desc: 'Generate four image variants through utter_core.media and return an image card.',
       preview: { kind: 'image' }
     },
     {
@@ -972,8 +973,8 @@
   /* ---------------- DOM setup ---------------- */
   var els = {
     app: $('#app'),
-    overlay: $('#flowxOverlay'),
-    launcher: $('#flowxLauncher'),
+    overlay: $('#utterOverlay'),
+    launcher: $('#utterLauncher'),
     expandBtn: $('#expandBtn'),
     closeOverlayBtn: $('#closeOverlayBtn'),
     syncBtn: $('#syncBtn'),
@@ -1564,7 +1565,7 @@
     requestAnimationFrame(tick);
   }
 
-  window.flowxDemo = {
+  window.utterDemo = {
     seek: function (seconds) {
       t = Math.max(0, Math.min(T.end, Number(seconds) || 0));
       playing = false;

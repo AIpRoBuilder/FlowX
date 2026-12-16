@@ -4,10 +4,10 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 COMPONENT_PACKAGES = {
-    "core": "flowx_core",
-    "mcp": "flowx_mcp",
-    "sdk": "flowx_sdk",
-    "a2a": "flowx_a2a",
+    "core": "utter_core",
+    "mcp": "utter_mcp",
+    "sdk": "utter_sdk",
+    "a2a": "utter_a2a",
 }
 
 

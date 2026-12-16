@@ -43,7 +43,7 @@ def deps(path, duration=4.0):
 
 
 def session(tmp_path):
-    return {"__flowx_workflow_root__": str(tmp_path), "__flowx_request_id__": "test-run"}
+    return {"__utter_workflow_root__": str(tmp_path), "__utter_request_id__": "test-run"}
 
 
 def test_identity():

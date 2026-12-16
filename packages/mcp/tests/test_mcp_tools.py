@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # FlowX-Origin: urn:uuid:ea62b8c8-902a-4eb4-a42e-e5412ed08466
 # Upstream: https://github.com/AIpRoBuilder/FlowX
-# Modified 2026-11-22: test the contract protocol through the real MCP SDK and FlowX client.
+# Modified 2026-11-22: test the contract protocol through the real MCP SDK and Utter client.
 # Modified 2026-11-23: cover begin_evolve, read_workflow_artifact, verify_workflow, and inline-only submit_task.
 # Modified 2026-12-08: use portable MCP memory streams and verify session teardown across SDK versions.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 """The MCP tools expose the workflow builder and service manager as JSON."""
 
 from __future__ import annotations
@@ -16,8 +17,8 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import anyio
-import flowx_mcp.server as server_module
 import pytest
+import utter_mcp.server as server_module
 from mcp import ClientSession
 from mcp.shared.memory import create_client_server_memory_streams
 
@@ -51,7 +52,7 @@ EXPECTED_TOOLS = {
 
 @pytest.fixture
 def mcp(monkeypatch, tmp_path):
-    monkeypatch.setenv("FLOWX_DEFAULT_WORKSPACE", str(tmp_path))
+    monkeypatch.setenv("UTTER_DEFAULT_WORKSPACE", str(tmp_path))
     monkeypatch.setattr(server_module, "_client", None)
     yield server_module.create_server()
     server_module._close_client()
@@ -258,7 +259,7 @@ def test_failures_are_reported_as_json_not_raised(mcp):
 def test_native_output_stays_off_the_protocol_stream():
     program = (
         "import os, sys\n"
-        "from flowx_mcp.server import _protect_protocol_stream\n"
+        "from utter_mcp.server import _protect_protocol_stream\n"
         "_protect_protocol_stream()\n"
         "os.write(1, b'native runtime line\\n')\n"
         "sys.stdout.write('protocol line\\n')\n"
@@ -312,7 +313,7 @@ def test_mcp_verify_read_evolve_and_inline_only_submit(mcp, tmp_path):
         # verify_workflow returns payload dict with its own "ok": False, so check modified directly.
         assert dirty["modified"] and dirty["modified"][0]["path"] == "plan/workflow.json"
         blocked = await call("begin_evolve", workflow_id="demo", intent="change", scope="graph")
-        assert blocked["ok"] is False and blocked["error_code"] == "workflow_files_modified_outside_flowx"
+        assert blocked["ok"] is False and blocked["error_code"] == "workflow_files_modified_outside_utter"
 
     run(mcp, steps)
 

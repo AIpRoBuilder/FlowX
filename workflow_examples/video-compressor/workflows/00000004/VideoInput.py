@@ -7,7 +7,7 @@ from typing import Any
 from ag_ui_workflow.nodes import WorkflowFileNode
 from ag_ui_workflow.params import ACTIVE_WORKFLOW_PARAM
 from ag_ui_workflow.workflow_types import StepRunOutput
-from flowx_core.service.media import media_space
+from utter_core.service.media import media_space
 from pydaograph import CStatus
 
 _LOG_DIR = Path(__file__).resolve().parent / "logs"

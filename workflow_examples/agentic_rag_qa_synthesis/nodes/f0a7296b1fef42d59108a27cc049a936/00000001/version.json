@@ -6,19 +6,19 @@
   },
   "contract_version": "2026.11.25.1",
   "digests": {
-    "source": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b",
-    "test": "0bb6e0fa4f446b8a6d4f33db499fa5bb6b7f90dff5f4715338bc04c26ca7d33c"
+    "source": "8f71f9975015df7c12d074acf78bb5abeed91f7f204b0c893275db89edd29fd6",
+    "test": "c15eb2d1af8d55126ab82a66651078daa0376675ec1d48c00f0223b3ad13da8d"
   },
   "fingerprint_inputs": {
     "parents": {},
-    "scheme": "flowx-agent-1",
+    "scheme": "utter-agent-1",
     "spec": "f507a5530a7c617d28755ce76cbc0a0ca541b4c158a0c88edd6f9e18316a85f8"
   },
-  "input_fingerprint": "7f09dd5198e7423de9317ce96b2a480d4ef351583919241e352e71f7fb88ebe0",
+  "input_fingerprint": "a72b7175161c7350682b1c66f3d3634f0ba2c8947c09337400685a069ba4ebc8",
   "node_id": "f0a7296b1fef42d59108a27cc049a936",
   "node_name": "ReadContents",
-  "scheme": "flowx-agent-1",
-  "source_digest": "8dc6728135732fe4f5a06479efd403ff7e261d9ad274be93da231d117aa0108b",
+  "scheme": "utter-agent-1",
+  "source_digest": "8f71f9975015df7c12d074acf78bb5abeed91f7f204b0c893275db89edd29fd6",
   "spec": {
     "desc": "read the raw contents text, normalize it into paragraphs and sentences, and keep any explicit Q/A pairs",
     "enable": true,

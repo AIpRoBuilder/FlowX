@@ -24,7 +24,7 @@ STOPWORDS = {
 _LATIN = re.compile(r"[a-z0-9]+")
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 
-_LOGGER = logging.getLogger("flowx.AnswerEvaluator")
+_LOGGER = logging.getLogger("utter.AnswerEvaluator")
 
 
 def _logger() -> logging.Logger:

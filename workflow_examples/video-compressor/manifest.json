@@ -12,22 +12,22 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
           "fingerprint_inputs": {
             "parents": {
               "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
-              "VideoInput": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea"
+              "VideoInput": "7027b2ae27d514c1d1afe9c30f6283cb3c687572bdecff1d6d09f206b69a4080"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
           },
-          "input_fingerprint": "7cef0cc575c3551d53a9186f12d2def75f224d38de637c69dc516f96239caee8",
+          "input_fingerprint": "fd341f885cf6a5133fde79a2f5ce0706786727379338241dfc2f8a4a2278c305",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
-          "scheme": "flowx-agent-1",
-          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "scheme": "utter-agent-1",
+          "source_digest": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
           "spec": {
             "depends": [
               "VideoInput",
@@ -54,23 +54,23 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
           "fingerprint_inputs": {
             "parents": {
               "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
-              "VideoInput": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c"
+              "VideoInput": "bfde44ee27eb51e79bd864eba53ba85346c53e054d6bbee55e3cd4de9163bf74"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
           },
-          "input_fingerprint": "b9a242d12111eb185107d727b9d7f42d8c8a7276a9adbfd5546a7e44dfc0754c",
+          "input_fingerprint": "1b11537a039cbf67148732ab3b2fa93008c048a63965c7a5d138ec5c98ef9b9d",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "revalidated_from": 1,
-          "scheme": "flowx-agent-1",
-          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "scheme": "utter-agent-1",
+          "source_digest": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
           "spec": {
             "depends": [
               "VideoInput",
@@ -97,23 +97,23 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
           "fingerprint_inputs": {
             "parents": {
               "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
-              "VideoInput": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc"
+              "VideoInput": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "59b51dccf52ac4a8b76056487e69378eb8f47e42c5f22e2c91589366cfb9f334"
           },
-          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "input_fingerprint": "fd07b299ef25a17d0cd90341a4bb4bb5bead33fff97405033b8feae889c974e7",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "revalidated_from": 2,
-          "scheme": "flowx-agent-1",
-          "source_digest": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+          "scheme": "utter-agent-1",
+          "source_digest": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
           "spec": {
             "depends": [
               "VideoInput",
@@ -152,15 +152,15 @@
           "fingerprint_inputs": {
             "parents": {
               "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
-              "VideoInput": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea"
+              "VideoInput": "7027b2ae27d514c1d1afe9c30f6283cb3c687572bdecff1d6d09f206b69a4080"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
           },
-          "input_fingerprint": "362117b8c82591e44bcf70d9b77f7d3d082c01ceac04dce3b175c28c3b43b89f",
+          "input_fingerprint": "a5ef3da99cfdcac48806bb16e8954c5b6720093287dc19958349c44412f84cff",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
           "spec": {
             "depends": [
@@ -194,16 +194,16 @@
           "fingerprint_inputs": {
             "parents": {
               "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
-              "VideoInput": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c"
+              "VideoInput": "bfde44ee27eb51e79bd864eba53ba85346c53e054d6bbee55e3cd4de9163bf74"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
           },
-          "input_fingerprint": "c6cf4ef5a04523787de1b6a7ad7a5f0e33d1ab876e23d62ff8e2a576b548eb9e",
+          "input_fingerprint": "66d0ba0fa9bcf21131a899038e8844b4fe600e38d06410bf448111910f8efce2",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "revalidated_from": 1,
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
           "spec": {
             "depends": [
@@ -237,16 +237,16 @@
           "fingerprint_inputs": {
             "parents": {
               "CompressionSettings": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
-              "VideoInput": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc"
+              "VideoInput": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "6a94f49e3209633bf9acbb61ac4c8f0a9f90f40e23cef37701d9a43a977cc848"
           },
-          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "input_fingerprint": "9b24a5ee0e810875d1d1465bf8b4971c1e378686399c88d33f57c612dde3c296",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "revalidated_from": 2,
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
           "spec": {
             "depends": [
@@ -285,16 +285,16 @@
           },
           "fingerprint_inputs": {
             "parents": {
-              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+              "CompressVideo": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
               "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "146d9fc64c817053137c817afbd53676b4de29a9dde115cedd8bb2a1964cb896"
           },
-          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "input_fingerprint": "2bf566e4c09391cfbba97bde2a307aeae1effc5cd7511e35b0cc35ab416816cf",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
           "spec": {
             "depends": [
@@ -327,17 +327,17 @@
           },
           "fingerprint_inputs": {
             "parents": {
-              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
+              "CompressVideo": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
               "CompressionPlan": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
-              "KeyframeGif": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d"
+              "KeyframeGif": "93d32354b7c10fc58a3d6ac52bf75d2a7b735b9e704b37ca3555550e4b6fd2c1"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "c58a7c91c3605b206ec78ddbb140a0963860ea392a761ae713641791ca51a4cd"
           },
-          "input_fingerprint": "68ce3c671185d75b1e02cb37efd109000ba9bf3eb63a7955252028cc33237522",
+          "input_fingerprint": "46372f2f6ccedecbb46c978518ca45a4b137589665d8f908310dedf4716e8db8",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
           "spec": {
             "depends": [
@@ -377,13 +377,13 @@
           },
           "fingerprint_inputs": {
             "parents": {},
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "7cdf8652a76f5b7e2b7e8c21484c2263c99ae6d17ff21cac6c7639c5e6f1d61e"
           },
-          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "input_fingerprint": "9ceddeda39fa3221ce7ac4bed90c82ded9fffc9caf743f9884e7d12c8f1f33d0",
           "node_id": "f949a4709f924d1488cac5ca7bdca264",
           "node_name": "CompressionSettings",
-          "scheme": "flowx-agent-1",
+          "scheme": "utter-agent-1",
           "source_digest": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
           "spec": {
             "desc": "接收可空文本：maximum/balanced/quality 档位或 JSON 覆盖项；校验并规范化为 settings 字典，留空默认 balanced",
@@ -416,21 +416,21 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
-            "test": "f67d7a04c43b716e1918e456c8762ad92603e0c8b6f03f52226559afcad8676c"
+            "source": "93d32354b7c10fc58a3d6ac52bf75d2a7b735b9e704b37ca3555550e4b6fd2c1",
+            "test": "4c49ff3cf8fe1c46b11f0482cd28421c6c9f938eb506277db49fe4553a20a63f"
           },
           "fingerprint_inputs": {
             "parents": {
-              "CompressVideo": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123"
+              "CompressVideo": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab"
             },
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "703402c4bfbacca138d44be146354d59c3a4ae9f608557e1d876f96e4d017023"
           },
-          "input_fingerprint": "a4efc6402a7f1a5b4eb611c598531c05dfdbf443b5ac5ffaf43ba63c5f57901c",
+          "input_fingerprint": "3337efcef716ab840648602e573a402c607f578bb60533360fc2053cf43fc23d",
           "node_id": "f75f68b24faa494da58370ca6e56b4bd",
           "node_name": "KeyframeGif",
-          "scheme": "flowx-agent-1",
-          "source_digest": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
+          "scheme": "utter-agent-1",
+          "source_digest": "93d32354b7c10fc58a3d6ac52bf75d2a7b735b9e704b37ca3555550e4b6fd2c1",
           "spec": {
             "depends": [
               "CompressVideo"
@@ -462,19 +462,19 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
-            "test": "25342ae8afddc9b3b8eff03cdb0dd6058b25769e22c895a4b7183c3d9b7363e6"
+            "source": "7027b2ae27d514c1d1afe9c30f6283cb3c687572bdecff1d6d09f206b69a4080",
+            "test": "a8ead6d12ee1694569c24a3abbce2f0cb4e4ddd086cc252b90c49bfcf46d00ae"
           },
           "fingerprint_inputs": {
             "parents": {},
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
-          "scheme": "flowx-agent-1",
-          "source_digest": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
+          "scheme": "utter-agent-1",
+          "source_digest": "7027b2ae27d514c1d1afe9c30f6283cb3c687572bdecff1d6d09f206b69a4080",
           "spec": {
             "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
             "enable": true,
@@ -497,19 +497,19 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
-            "test": "7696b85a5a0c193083161b1cdf0a89e30a388d78fa941df516c6a377ac41b245"
+            "source": "bfde44ee27eb51e79bd864eba53ba85346c53e054d6bbee55e3cd4de9163bf74",
+            "test": "f05f5f2d76abfdbd33a917c79d9c5d2343520015e9de784d53a6d7b9fe37a049"
           },
           "fingerprint_inputs": {
             "parents": {},
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
-          "scheme": "flowx-agent-1",
-          "source_digest": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
+          "scheme": "utter-agent-1",
+          "source_digest": "bfde44ee27eb51e79bd864eba53ba85346c53e054d6bbee55e3cd4de9163bf74",
           "spec": {
             "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
             "enable": true,
@@ -532,19 +532,19 @@
           },
           "contract_version": "2026.11.25.1",
           "digests": {
-            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
-            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+            "source": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656",
+            "test": "cac84f2099174b5c284fd5242123c8ed1fbc20229e82fd804614512f73c9c972"
           },
           "fingerprint_inputs": {
             "parents": {},
-            "scheme": "flowx-agent-1",
+            "scheme": "utter-agent-1",
             "spec": "2e0fbdc162dda9475d648e84ac75c0572dd2b5c076ffeca1718d356407f849b2"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
-          "scheme": "flowx-agent-1",
-          "source_digest": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
+          "scheme": "utter-agent-1",
+          "source_digest": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656",
           "spec": {
             "desc": "接收单个视频文件，校验扩展名、容器魔数、非空和 ≤2GB，保存到 MediaSpace；输出 video_path、file_name、source_bytes、container",
             "enable": true,
@@ -587,10 +587,10 @@
             "test": "workflows/00000001/tests/test_CompressVideo.py"
           },
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
-          "input_fingerprint": "7cef0cc575c3551d53a9186f12d2def75f224d38de637c69dc516f96239caee8",
+          "input_fingerprint": "fd341f885cf6a5133fde79a2f5ce0706786727379338241dfc2f8a4a2278c305",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "version": 1
@@ -605,7 +605,7 @@
             "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
             "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
           },
-          "input_fingerprint": "362117b8c82591e44bcf70d9b77f7d3d082c01ceac04dce3b175c28c3b43b89f",
+          "input_fingerprint": "a5ef3da99cfdcac48806bb16e8954c5b6720093287dc19958349c44412f84cff",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "version": 1
@@ -620,7 +620,7 @@
             "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
             "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
           },
-          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "input_fingerprint": "2bf566e4c09391cfbba97bde2a307aeae1effc5cd7511e35b0cc35ab416816cf",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
           "version": 1
@@ -635,7 +635,7 @@
             "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
             "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
           },
-          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "input_fingerprint": "9ceddeda39fa3221ce7ac4bed90c82ded9fffc9caf743f9884e7d12c8f1f33d0",
           "node_id": "f949a4709f924d1488cac5ca7bdca264",
           "node_name": "CompressionSettings",
           "version": 1
@@ -647,10 +647,10 @@
             "test": "workflows/00000001/tests/test_VideoInput.py"
           },
           "digests": {
-            "source": "86a1927f66ebf18b92654860ac44213dfb7689275ebce2a17becb28c00ce90ea",
-            "test": "25342ae8afddc9b3b8eff03cdb0dd6058b25769e22c895a4b7183c3d9b7363e6"
+            "source": "7027b2ae27d514c1d1afe9c30f6283cb3c687572bdecff1d6d09f206b69a4080",
+            "test": "a8ead6d12ee1694569c24a3abbce2f0cb4e4ddd086cc252b90c49bfcf46d00ae"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
           "version": 1
@@ -681,10 +681,10 @@
             "test": "workflows/00000002/tests/test_CompressVideo.py"
           },
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
-          "input_fingerprint": "b9a242d12111eb185107d727b9d7f42d8c8a7276a9adbfd5546a7e44dfc0754c",
+          "input_fingerprint": "1b11537a039cbf67148732ab3b2fa93008c048a63965c7a5d138ec5c98ef9b9d",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "version": 2
@@ -699,7 +699,7 @@
             "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
             "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
           },
-          "input_fingerprint": "c6cf4ef5a04523787de1b6a7ad7a5f0e33d1ab876e23d62ff8e2a576b548eb9e",
+          "input_fingerprint": "66d0ba0fa9bcf21131a899038e8844b4fe600e38d06410bf448111910f8efce2",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "version": 2
@@ -714,7 +714,7 @@
             "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
             "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
           },
-          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "input_fingerprint": "2bf566e4c09391cfbba97bde2a307aeae1effc5cd7511e35b0cc35ab416816cf",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
           "version": 1
@@ -729,7 +729,7 @@
             "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
             "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
           },
-          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "input_fingerprint": "9ceddeda39fa3221ce7ac4bed90c82ded9fffc9caf743f9884e7d12c8f1f33d0",
           "node_id": "f949a4709f924d1488cac5ca7bdca264",
           "node_name": "CompressionSettings",
           "version": 1
@@ -741,10 +741,10 @@
             "test": "workflows/00000002/tests/test_VideoInput.py"
           },
           "digests": {
-            "source": "c1eeb8bdc5ee298e1f90cc9a7609692d7a21cbf7477ee100bc94a10a2f175a1c",
-            "test": "7696b85a5a0c193083161b1cdf0a89e30a388d78fa941df516c6a377ac41b245"
+            "source": "bfde44ee27eb51e79bd864eba53ba85346c53e054d6bbee55e3cd4de9163bf74",
+            "test": "f05f5f2d76abfdbd33a917c79d9c5d2343520015e9de784d53a6d7b9fe37a049"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
           "version": 2
@@ -775,10 +775,10 @@
             "test": "workflows/00000003/tests/test_CompressVideo.py"
           },
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
-          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "input_fingerprint": "fd07b299ef25a17d0cd90341a4bb4bb5bead33fff97405033b8feae889c974e7",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "version": 3
@@ -793,7 +793,7 @@
             "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
             "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
           },
-          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "input_fingerprint": "9b24a5ee0e810875d1d1465bf8b4971c1e378686399c88d33f57c612dde3c296",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "version": 3
@@ -808,7 +808,7 @@
             "source": "e57db51ca35daa8cb4996ecb6ee792f6136510e6d4351b38d790ebe7097aa9a5",
             "test": "dc6fd254b877ab59c8c803fd8865fe6923814b3d09b23d74a2cbf481293df22f"
           },
-          "input_fingerprint": "20074a1deb3d61f4a7b908326381b9fffdc46e267f59c6a69072ca70d8f9ae54",
+          "input_fingerprint": "2bf566e4c09391cfbba97bde2a307aeae1effc5cd7511e35b0cc35ab416816cf",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
           "version": 1
@@ -823,7 +823,7 @@
             "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
             "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
           },
-          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "input_fingerprint": "9ceddeda39fa3221ce7ac4bed90c82ded9fffc9caf743f9884e7d12c8f1f33d0",
           "node_id": "f949a4709f924d1488cac5ca7bdca264",
           "node_name": "CompressionSettings",
           "version": 1
@@ -835,10 +835,10 @@
             "test": "workflows/00000003/tests/test_VideoInput.py"
           },
           "digests": {
-            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
-            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+            "source": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656",
+            "test": "cac84f2099174b5c284fd5242123c8ed1fbc20229e82fd804614512f73c9c972"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
           "version": 3
@@ -868,10 +868,10 @@
             "test": "workflows/00000004/tests/test_CompressVideo.py"
           },
           "digests": {
-            "source": "9f3dd860b86e7fb7da7772b087d76e97cd791703f2d1ce48cd43b07a8609d123",
-            "test": "8ae3b52d069e9fb6704cb7ceca733270cfb85f365c9fd74081f4624ce22bc9fa"
+            "source": "dc6abb3f42ba87fc932291d073bcd057e86434340fdcdcb547285d95d024e9ab",
+            "test": "3c70fb422c733bd238a257ebde492454d4ffd90c73f154fc172f0502a3b6a6ba"
           },
-          "input_fingerprint": "375b52c16d477dfa1db9ffa54e52685a137debdbf7a530356ae3559ce1b2f21e",
+          "input_fingerprint": "fd07b299ef25a17d0cd90341a4bb4bb5bead33fff97405033b8feae889c974e7",
           "node_id": "4207191ab5be4052954041c97f7eebf6",
           "node_name": "CompressVideo",
           "version": 3
@@ -886,7 +886,7 @@
             "source": "4c579333577c698aa403c8c490523e40fe4e7de38688a4b202f3c6f9a9b5878d",
             "test": "8a207f87e4af8c22dc30da81d6a813bd84953d677652dd5d16058fc018ae352f"
           },
-          "input_fingerprint": "e60a16d31a5e260171d3821297f790b2d70a57277e979ce1b7fd60da5424a8d5",
+          "input_fingerprint": "9b24a5ee0e810875d1d1465bf8b4971c1e378686399c88d33f57c612dde3c296",
           "node_id": "228848482fb24661b821381451665b30",
           "node_name": "CompressionPlan",
           "version": 3
@@ -901,7 +901,7 @@
             "source": "4207131a58fe4e587a8da7773d3b4d6c9c733f1cc9b95dd17acd3ff72a0137cb",
             "test": "9a0a8e5911a064f7fb9b523ec2f406066f302df214d3c1a17a9317a635cc5f98"
           },
-          "input_fingerprint": "68ce3c671185d75b1e02cb37efd109000ba9bf3eb63a7955252028cc33237522",
+          "input_fingerprint": "46372f2f6ccedecbb46c978518ca45a4b137589665d8f908310dedf4716e8db8",
           "node_id": "73e93f78c463465d9141ab9ba484cb76",
           "node_name": "CompressionResult",
           "version": 2
@@ -916,7 +916,7 @@
             "source": "47b7936360ffb93a5491e93bcb29edb10dfb6a9afffcc8312c5cd6dd88cc44c2",
             "test": "2478e98b7425c2d1fa707b662a71cb20d095bf63196c92d1c7aaa6e6ce8c94a1"
           },
-          "input_fingerprint": "8f69ac3cca58376938fe821550e25120aa5c33eeebc81dd65ead2915514da14c",
+          "input_fingerprint": "9ceddeda39fa3221ce7ac4bed90c82ded9fffc9caf743f9884e7d12c8f1f33d0",
           "node_id": "f949a4709f924d1488cac5ca7bdca264",
           "node_name": "CompressionSettings",
           "version": 1
@@ -928,10 +928,10 @@
             "test": "workflows/00000004/tests/test_KeyframeGif.py"
           },
           "digests": {
-            "source": "a77f868be641a33e64784bef50a958cd50cc4b7fc2220d2331abe63a1a2b6b1d",
-            "test": "f67d7a04c43b716e1918e456c8762ad92603e0c8b6f03f52226559afcad8676c"
+            "source": "93d32354b7c10fc58a3d6ac52bf75d2a7b735b9e704b37ca3555550e4b6fd2c1",
+            "test": "4c49ff3cf8fe1c46b11f0482cd28421c6c9f938eb506277db49fe4553a20a63f"
           },
-          "input_fingerprint": "a4efc6402a7f1a5b4eb611c598531c05dfdbf443b5ac5ffaf43ba63c5f57901c",
+          "input_fingerprint": "3337efcef716ab840648602e573a402c607f578bb60533360fc2053cf43fc23d",
           "node_id": "f75f68b24faa494da58370ca6e56b4bd",
           "node_name": "KeyframeGif",
           "version": 1
@@ -943,10 +943,10 @@
             "test": "workflows/00000004/tests/test_VideoInput.py"
           },
           "digests": {
-            "source": "353fd9897ea87946b44e95055171eb9ad17c4214054f1b36071f4403c38836fc",
-            "test": "fd33a91e67da08569a0f2288a632822f2ffbb29d6086b58921799d73f82368fc"
+            "source": "ef66dba08dc20fb3e4d342add59be44c47e9bd9a4ad981f1a2584208801f3656",
+            "test": "cac84f2099174b5c284fd5242123c8ed1fbc20229e82fd804614512f73c9c972"
           },
-          "input_fingerprint": "a203c359798621d499c8d96adbc97b57a9885d0523a4383246f16e3999482ec3",
+          "input_fingerprint": "a58911a50fd548a943fdbfd3af155fb16495485cf94f06b4674c48addf13187e",
           "node_id": "fdd79679f9bf48dcb73527e4281fe013",
           "node_name": "VideoInput",
           "version": 3

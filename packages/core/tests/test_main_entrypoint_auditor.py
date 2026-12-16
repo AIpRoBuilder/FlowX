@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
-from flowx_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
+from utter_core.auditor.main_entrypoint_auditor import MainEntryPointAuditor
 
 
 def _main_source() -> str:
-    template = Path(__file__).resolve().parents[1] / "flowx_core/builder/templates/pydaograph_main.py.tmpl"
+    template = Path(__file__).resolve().parents[1] / "utter_core/builder/templates/pydaograph_main.py.tmpl"
     source = template.read_text(encoding="utf-8")
     replacements = {
         "__NODES_PACKAGE_NAME__": "example_nodes",
@@ -77,7 +77,7 @@ def test_main_entrypoint_auditor_accepts_uvicorn_launcher(tmp_path):
     ("pipeline_json=_build_pipeline_json(),", "pipeline_json=PIPELINE_JSON_PATH.read_text(encoding='utf-8'),", "workflow_pool_planning_config_forbidden"),
     ("pipeline_json=_build_pipeline_json(),", "pipeline_json=json.dumps(workflow_config),", "workflow_pool_planning_config_forbidden"),
     ('size=workflow_config["pool_size"],', "size=4,", "workflow_pool_size_config_required"),
-    ('size=workflow_config["pool_size"],', 'size=int(os.getenv("FLOWX_WORKFLOW_POOL_SIZE", "4")),', "workflow_pool_env_size_forbidden"),
+    ('size=workflow_config["pool_size"],', 'size=int(os.getenv("UTTER_WORKFLOW_POOL_SIZE", "4")),', "workflow_pool_env_size_forbidden"),
 ])
 def test_main_entrypoint_auditor_rejects_old_or_incorrect_api(tmp_path, old, new, rule):
     source = _main_source()

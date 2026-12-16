@@ -4,6 +4,7 @@
 # Upstream: https://github.com/AIpRoBuilder/FlowX
 # Modified 2026-11-23: cover begin_evolve (edit_node/edit_graph), revalidation, staging, and direct-edit integrity checks.
 # Modified 2026-12-07: sort imports for Ruff.
+# Modified 2026-12-16: rebrand to Utter for the Utter distribution.
 """Contract-driven builds with a scripted stand-in for the host coding agent."""
 
 from __future__ import annotations
@@ -23,9 +24,9 @@ from builder_fixtures import (
     node_test,
     plan_script,
 )
-from flowx_core.builder import BuildInProgress, BuildSettings, WorkflowBuilder, WorkflowFilesModified
-from flowx_core.builder.contracts import CONTRACT_VERSION, node_contract
-from flowx_core.engine_support import action_protocol_version
+from utter_core.builder import BuildInProgress, BuildSettings, WorkflowBuilder, WorkflowFilesModified
+from utter_core.builder.contracts import CONTRACT_VERSION, node_contract
+from utter_core.engine_support import action_protocol_version
 
 
 @pytest.fixture
@@ -463,7 +464,7 @@ def test_integrity_blocks_direct_edits_to_plan_nodes_and_snapshots(builder: Work
     record.graph_path.write_text(orig_graph + "\n", encoding="utf-8")
     rejected = builder.submit_task(workflow_id, task["task_id"], good("Greeter"))
     assert rejected["accepted"] is False
-    assert rejected["error"] == "workflow_files_modified_outside_flowx"
+    assert rejected["error"] == "workflow_files_modified_outside_utter"
     record.graph_path.write_text(orig_graph, encoding="utf-8")
     builder.abort_build(workflow_id)
     assert builder.verify_workflow(workflow_id)["ok"] is True
@@ -472,14 +473,14 @@ def test_integrity_blocks_direct_edits_to_plan_nodes_and_snapshots(builder: Work
 def test_action_node_is_rejected_on_an_engine_without_the_protocol(
     builder: WorkflowBuilder, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("flowx_core.builder.gates.action_protocol_version", lambda: 0)
+    monkeypatch.setattr("utter_core.builder.gates.action_protocol_version", lambda: 0)
     workflow_id = builder.create_workflow()["workflow_id"]
     graph = graph_of(("GenerateVideo", []))
     action_code = node_code("GenerateVideo").replace(
         "    INPUT_REQUIRED = False\n",
         "    INPUT_REQUIRED = False\n"
         '    ACTION = {"schema_version": 1, "source": "host_tool", "capability": "toonflow", '
-        '"tool": "flowxGenerateVideo", "arguments": {}, "response": {"type": "object"}}\n',
+        '"tool": "utterGenerateVideo", "arguments": {}, "response": {"type": "object"}}\n',
     )
     script = {
         **plan_script(graph),
@@ -527,16 +528,16 @@ def test_node_contract_exposes_the_action_dialect() -> None:
 
 
 def test_describe_workflow_reports_host_actions(builder: WorkflowBuilder, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("flowx_core.builder.gates.action_protocol_version", lambda: 1)
-    monkeypatch.setattr("flowx_core.auditor.node_auditor.action_protocol_version", lambda: 1)
-    monkeypatch.setattr("flowx_core.builder.describe.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("utter_core.builder.gates.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("utter_core.auditor.node_auditor.action_protocol_version", lambda: 1)
+    monkeypatch.setattr("utter_core.builder.describe.action_protocol_version", lambda: 1)
     workflow_id = builder.create_workflow()["workflow_id"]
     graph = graph_of(("ShotPrompt", []), ("GenerateVideo", ["ShotPrompt"]))
     action = {
         "schema_version": 1,
         "source": "host_tool",
         "capability": "toonflow",
-        "tool": "flowxGenerateVideo",
+        "tool": "utterGenerateVideo",
         "arguments": {
             "prompt": {"$ref": "step.ShotPrompt.derived.value"},
             "outputDirectory": {"$literal": "comic/shots"},
@@ -564,14 +565,14 @@ def test_describe_workflow_reports_host_actions(builder: WorkflowBuilder, monkey
 
     action_node = described["nodes"][1]
     assert action_node["action"] == {
-        "source": "host_tool", "capability": "toonflow", "tool": "flowxGenerateVideo",
+        "source": "host_tool", "capability": "toonflow", "tool": "utterGenerateVideo",
         "policy": {"max_attempts": 2},
     }
     assert described["host_actions"] == [{
         "step_id": "GenerateVideo", "source": "host_tool", "capability": "toonflow",
-        "tool": "flowxGenerateVideo", "attempts": 2,
+        "tool": "utterGenerateVideo", "attempts": 2,
     }]
-    assert described["required_capabilities"] == {"toonflow": {"tools": ["flowxGenerateVideo"]}}
+    assert described["required_capabilities"] == {"toonflow": {"tools": ["utterGenerateVideo"]}}
     assert described["action_protocol_version"] == 1
     main = Path(builder.artifacts(workflow_id)["main_entrypoint"]["path"]).read_text(encoding="utf-8")
     assert '"action": _meta_field(meta, "action")' in main
